@@ -1,32 +1,49 @@
 # NEIN
 
 [![Offline checks](https://github.com/Kuroina/NEIN/actions/workflows/check.yml/badge.svg)](https://github.com/Kuroina/NEIN/actions/workflows/check.yml)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-306998)](https://github.com/Kuroina/NEIN/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-276749)](LICENSE)
 
-**NEIN routes English and Indonesian requests to reusable workflows for AI assistants.** Run it locally to get a skill ID and a suggested role, then open the corresponding Markdown guide. The router uses ordered rules and runs without a model, network access, or an API key.
+**Choose a workflow for an AI assistant from an English or Indonesian request.** NEIN ranks matching skill guides locally, explains its choice, and leaves execution to the host. The router needs only Python. It makes no network calls and requires no API key.
 
-[Skill catalog](SKILLS.md) · [Integrations](INTEGRATIONS.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Download](https://github.com/Kuroina/NEIN/releases/latest) · [36 skills](SKILLS.md) · [9 integrations](INTEGRATIONS.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-## Try it in a minute
+## Quick start
 
-Use Python 3.10 or later. The core router and ten offline examples use only the standard library.
+Download **nein.pyz** from [Releases](https://github.com/Kuroina/NEIN/releases/latest) and run it with Python 3.10 or later. The portable file contains the router and all 36 Markdown guides. Use the source checkout for helper scripts, examples and external integrations.
 
 ```sh
-git clone https://github.com/Kuroina/NEIN.git
-cd NEIN
-python -I -B nein.py "security review"
+python -I nein.pyz "security review of Zotero" --explain
+python -I nein.pyz --guide nein-defensive-code-review
+python -I nein.pyz --list
 ```
+
+The first command returns the following decision.
 
 ```json
 {
   "skill": "nein-defensive-code-review",
   "owner": "Veritas",
   "mode": "suggest",
-  "executed": false
+  "executed": false,
+  "reason": "phrase_length",
+  "matches": [
+    {"skill": "nein-defensive-code-review", "words": 2},
+    {"skill": "pyzotero-local", "words": 1}
+  ]
 }
 ```
 
-Open the [defensive review guide](.agents/skills/nein-defensive-code-review/SKILL.md) to see what the assistant should check. The host decides whether to use it. A role name is a recommendation. Routing alone never starts an agent or runs a tool.
+The two-word phrase *security review* outranks the single word *Zotero*. A role is a suggestion. Read the [selected guide](.agents/skills/nein-defensive-code-review/SKILL.md) before deciding what the host should do.
+
+## Work from source
+
+```sh
+git clone https://github.com/Kuroina/NEIN.git
+cd NEIN
+python -I -B nein.py "cek beban balok" --solo
+python -I -B nein.py "debug Zotero" --prefer nein-software-delivery --explain
+```
 
 | Try this request | Selected skill | Suggested role |
 | --- | --- | --- |
@@ -34,7 +51,7 @@ Open the [defensive review guide](.agents/skills/nein-defensive-code-review/SKIL
 | `reproduce a bug` | [Bug diagnosis](.agents/skills/diagnosing-bugs/SKILL.md) | Forge |
 | `diagram workflow` | [Workflow diagrams](.agents/skills/archify-local/SKILL.md) | Muse |
 
-An explicit skill ID takes priority over keyword matches. Use `--solo` for direct handling. Unmatched requests return a null skill. Review ambiguous matches before acting.
+An explicit skill ID takes priority. For equally long phrase matches, `--prefer` breaks ties for this request only. Use `--solo` for direct handling. Unmatched requests return a null skill. Review ambiguous matches before acting.
 
 ## Offline examples
 
@@ -58,20 +75,26 @@ The first example separates notes with source locators from claims that still ne
 
 The [Windows setup guide](INTEGRATIONS.md) covers installation, data access, examples, and end-to-end checks. The full suite has been tested on Windows x64 with Python 3.12, Node.js, Edge, and a separate Zotero Desktop test profile. Other platforms have not been verified for the full suite.
 
+## Routing benchmark
+
+Run `python -I -B benchmark.py` to check [48 synthetic requests](benchmark.py) covering all 36 guides, overlapping intents, an explicit override and unmatched prompts. Version 0.1.0 matches 48/48 expected selections. The previous first-match router ([4260e70](https://github.com/Kuroina/NEIN/commit/4260e70ec48eb1943a3cdc4ce1c07a9f32e63794)) matched 40/48. These cases informed the rules and measure regression coverage only. Keyword matching can miss negation and unfamiliar phrasing.
+
 ## Development and verification
 
 Run the same offline checks used by [CI](.github/workflows/check.yml). The projection test requires Node.js.
 
 ```sh
 python -I -B test_nein.py
+python -I -B test_release.py
+python -I -B benchmark.py
 node integrations/anatomy/smoke.mjs
 python -I -B integrations/agent-reach/public_reach.py doctor
 ```
 
-To contribute a skill, add a Markdown guide, a routing rule, and a regression case with synthetic data. Document any external sources and permissions in your pull request. See [contribution guidelines](CONTRIBUTING.md) and [security reporting](SECURITY.md).
+To contribute a skill, add a Markdown guide, a routing rule, and a regression case with synthetic data. Document any external sources and permissions in your pull request. Build a fresh portable file with `python -I -B build_cli.py nein.pyz`. See [contribution guidelines](CONTRIBUTING.md) and [security reporting](SECURITY.md).
 
 ## License and citation
 
 Original NEIN contributions are available under the [MIT license](LICENSE). Keep the [third-party notices](THIRD_PARTY_NOTICES.md) with redistributed source. Separately installed tools and templates have their own terms.
 
-Use [CITATION.cff](CITATION.cff) to cite NEIN and include the revision you used. The project follows the [Agent Skills file format](https://agentskills.io/specification) and [Citation File Format](https://citation-file-format.github.io/). CI uses [actions/checkout](https://github.com/actions/checkout/blob/d23441a48e516b6c34aea4fa41551a30e30af803/LICENSE).
+Use [CITATION.cff](CITATION.cff) to cite NEIN and include the revision you used. The project follows the [Agent Skills file format](https://agentskills.io/specification) and [Citation File Format](https://citation-file-format.github.io/). CI uses [actions/setup-python](https://github.com/actions/setup-python) and [actions/checkout](https://github.com/actions/checkout/blob/d23441a48e516b6c34aea4fa41551a30e30af803/LICENSE).

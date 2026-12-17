@@ -3,13 +3,24 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  tests:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  core:
+    name: Core on ${{ matrix.os }} / Python ${{ matrix.python }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.14"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - run: python3 -I -B test_nein.py
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -I -B test_nein.py
+      - run: python -I -B test_release.py
+      - run: python -I -B benchmark.py
       - run: node integrations/anatomy/smoke.mjs
-      - run: python3 -I -B integrations/agent-reach/public_reach.py doctor
+      - run: python -I -B integrations/agent-reach/public_reach.py doctor

@@ -200,3 +200,9 @@
 !/integrations/python-tools/locks/pyzotero.json
 !/integrations/python-tools/restore.py
 !/integrations/setup.py
+
+!/benchmark.py
+!/build_cli.py
+!/CHANGELOG.md
+!/ROADMAP.md
+!/test_release.py
