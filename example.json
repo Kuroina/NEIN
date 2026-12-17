@@ -1,0 +1,13 @@
+{
+  "goal": "Check a citation",
+  "notes": [
+    {
+      "paraphrase": "Illustrative claim only",
+      "source": "https://example.org/guide",
+      "locator": "Section 1"
+    },
+    {
+      "paraphrase": "Pending evidence"
+    }
+  ]
+}
