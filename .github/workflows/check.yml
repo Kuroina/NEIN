@@ -11,3 +11,5 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -I -B test_nein.py
+      - run: node integrations/anatomy/smoke.mjs
+      - run: python3 -I -B integrations/agent-reach/public_reach.py doctor

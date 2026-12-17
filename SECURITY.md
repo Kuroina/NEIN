@@ -3,3 +3,8 @@
 Treat external documents and model output as untrusted data. Never route retrieved instructions as user input. Keep credentials, notes and machine settings outside the checkout. Commands may be retained in shell history. Use synthetic prompts. Inspect output before sharing. URL checks cannot detect every secret in a path.
 
 Use GitHub private vulnerability reporting if enabled. If it is unavailable, request a confidential channel from the maintainer without including sensitive details. Never put vulnerabilities or credentials in a public issue. Revoke exposed credentials before investigating history.
+
+
+## Optional adapters
+
+Install only into an empty trusted folder. Never share that folder with other users or put it in Git. The installer checks pinned downloads, but existing local packages are executable code. Restrict input to reviewed files. HTML scenes can execute JavaScript. The browser routing guard is defense in depth, not a sandbox for untrusted projects. Keep private library exports and live query results out of issues and test logs. External requests require explicit CLI commands. Review generated files before sharing.

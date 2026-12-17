@@ -104,5 +104,27 @@ class Catalog(unittest.TestCase):
                 self.assertFalse(invalid.stdout)
 
 
+class Integrations(unittest.TestCase):
+    def test_command_contracts(self):
+        import integrate
+        self.assertEqual(len(set(integrate.IDS)), 9)
+        for name in integrate.IDS:
+            self.assertEqual(nein.route(name)["skill"], name)
+            self.assertFalse(nein.route(name)["executed"])
+            guide = ROOT / ".agents" / "skills" / name / "SKILL.md"
+            self.assertIn("integrate.py " + name, guide.read_text("utf8"))
+
+    def test_pinned_renderer(self):
+        import hashlib
+        base = ROOT / "integrations/lemo-opuscar"
+        for name, digest in json.loads((base / "upstream-files.json").read_bytes()).items():
+            self.assertEqual(hashlib.sha256((base / "upstream" / name).read_bytes()).hexdigest(), digest)
+
+    def test_public_repository_input(self):
+        cmd = [sys.executable, "-I", "-B", ROOT / "integrate.py", "agent-reach", "--query"]
+        result = subprocess.run([*cmd, "https://example.org/"], capture_output=True, timeout=10)
+        self.assertNotEqual(result.returncode, 0)
+
+
 if __name__ == '__main__':
     unittest.main()

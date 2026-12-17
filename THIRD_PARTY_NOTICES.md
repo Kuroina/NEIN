@@ -13,7 +13,13 @@ Original contributions use MIT. Keep all included copyright and permission notic
 
 ## External software and methods
 
-Only original procedural guides are included for these tools. No external binaries, templates, packages or source trees are included. Check the applicable terms before obtaining or distributing external components.
+The following three MIT source subsets are included under integrations. Retain their notices alongside the code. The table below links to the exact revisions.
+
+- Agent Reach public adapter modules · Agent Eyes · [MIT](integrations/agent-reach/upstream/LICENSE)
+- Anatomy projection library · Ryan · [MIT](integrations/anatomy/upstream/LICENSE)
+- Lemo-Opuscar core/render modules only · SecondFirst Pty Ltd, trading as LemoLab · [MIT](integrations/lemo-opuscar/upstream/LICENSE-MIT.txt). The wrapper modifies a temporary copy to restrict browser requests. Upstream Markdown, demos, music and other assets are excluded.
+
+The runtime is downloaded separately. The Guizang template and resulting derivative decks are outside the NEIN MIT grant. Review [AGPL v3](https://opensource.org/license/agpl-3.0) and preserve source, modification notices and applicable license terms before sharing or hosting modified decks. Pandoc runs as a separate executable. Archify is installed in its own directory. See the [wheel locks](integrations/python-tools/locks) for third-party dependency versions, URLs and SHA-256 digests. Video dependencies use [pinned distributions](integrations/lemo-opuscar/dependencies.json) of [Playwright Core](https://github.com/microsoft/playwright/blob/main/LICENSE) and [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg). The FFmpeg binary carries its own [build-dependent terms](https://ffmpeg.org/legal.html). Do not bundle runtime files with a release of the MIT source.
 
 | Guide | Project at reviewed revision | Upstream terms |
 |---|---|---|

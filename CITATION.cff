@@ -109,3 +109,15 @@ references:
   - name: OthmanAdi/planning-with-files contributors
   commit: 5ccd672eb06a2cfd339b477bbf65803029127c42
   repository-code: https://github.com/OthmanAdi/planning-with-files
+- type: software
+  title: playwright-core
+  version: 1.63.0
+  authors:
+  - name: playwright-core contributors
+  repository-code: https://github.com/microsoft/playwright
+- type: software
+  title: imageio-ffmpeg
+  version: 0.6.0
+  authors:
+  - name: imageio-ffmpeg contributors
+  repository-code: https://github.com/imageio/imageio-ffmpeg

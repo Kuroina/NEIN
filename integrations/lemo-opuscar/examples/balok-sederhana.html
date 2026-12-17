@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><title>Balok sederhana</title>
+<style>html,body{margin:0;overflow:hidden;background:#102322}canvas{display:block;width:100vw;height:100vh}</style>
+<canvas id="film" aria-label="Ilustrasi beban dan reaksi tumpuan balok"></canvas>
+<script>
+const canvas=document.getElementById("film");
+canvas.width=960;canvas.height=540;
+const c=canvas.getContext("2d");
+const ink="#F8F2DE", mint="#A5F0AE", gold="#FFC66C", muted="#BDD1C9";
+const clamp=(v)=>Math.max(0,Math.min(1,v));
+function text(t,x,y,s,color=ink,weight=500){
+ c.fillStyle=color;c.font=weight+" "+s+"px Arial";c.fillText(t,x,y);
+}
+function line(x1,y1,x2,y2,color,width=3){
+ c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+}
+function arrow(x,y0,y1,color){
+ const sign=Math.sign(y1-y0);
+ line(x,y0,x,y1,color,3);
+ line(x,y1,x-7,y1-sign*12,color,3);
+ line(x,y1,x+7,y1-sign*12,color,3);
+}
+function support(x,roller=false){
+ c.strokeStyle=muted;c.lineWidth=2;c.beginPath();
+ c.moveTo(x,286);c.lineTo(x-18,322);c.lineTo(x+18,322);c.closePath();c.stroke();
+ if(roller) {
+  for(const dx of [-11,0,11]){
+   c.beginPath();c.arc(x+dx,327,4,0,Math.PI*2);c.stroke();
+  }
+ }
+ const y=roller?333:322;
+ line(x-24,y,x+24,y,muted,2);
+ text(roller?"Rol":"Sendi",x+32,318,18,muted,600);
+}
+window.DUR=6;
+window.render=(t)=>{
+ c.fillStyle="#102322";c.fillRect(0,0,960,540);
+ c.fillStyle="#162d2b";c.fillRect(58,144,844,328);
+ text("BALOK SEDERHANA",58,64,21,mint,700);text("Reaksi tumpuan akibat beban merata",58,111,37,ink,700);
+ text("Beban merata",346,188,21,gold,700);text("2 kN/m",548,188,21,gold,700);
+ line(170,284,790,284,ink,8);support(180);support(780,true);
+ for(let i=0;i<10;i++) {
+  c.globalAlpha=clamp((t-0.05*i)/0.55);
+  const x=180+600*i/9;arrow(x,212,263,gold);
+ }
+ c.globalAlpha=1;
+ line(185,433,775,433,muted,2);line(185,427,185,440,muted,2);line(775,427,775,440,muted,2);
+ text("Bentang 4 m",411,454,19,muted,600);
+ c.globalAlpha=clamp((t-1.65)/0.65);
+ arrow(180,381,344,mint);arrow(780,381,344,mint);
+ text("4 kN",152,408,22,mint,700);text("4 kN",752,408,22,mint,700);
+ text("2 kN/m × 4 m = 8 kN",354,365,24,ink,700);
+ c.globalAlpha=1;
+ text(t<1.7?"Jumlahkan beban sepanjang bentang.":"Beban simetris membagi reaksi vertikal sama rata, 4 kN per tumpuan.",59,510,21,muted);
+};
+window.render(0);
+window.READY=true;
+</script></html>
