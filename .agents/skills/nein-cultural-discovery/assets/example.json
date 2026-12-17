@@ -1,0 +1,27 @@
+{
+  "format": "film",
+  "region": "ID",
+  "allow_spoilers": false,
+  "items": [
+    {
+      "title": "Example movie A",
+      "format": "film",
+      "regions": [
+        "ID"
+      ],
+      "source": "https://example.com/film-a",
+      "source_checked": true,
+      "excerpt_spoiler": false
+    },
+    {
+      "title": "Example movie B",
+      "format": "film",
+      "regions": [
+        "US"
+      ],
+      "source": "https://example.com/film-b",
+      "source_checked": true,
+      "excerpt_spoiler": true
+    }
+  ]
+}

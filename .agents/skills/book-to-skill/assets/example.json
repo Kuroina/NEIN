@@ -1,0 +1,12 @@
+{
+  "slug": "study-beam-signs",
+  "description": "Explain the signs in a simple beam example using authorized class notes.",
+  "permission": "owned",
+  "concepts": [
+    {
+      "source": "Synthetic study note",
+      "locator": "Section 2, sign convention",
+      "paraphrase": "With a sagging-positive convention, the moment under a downward uniform load is positive between simple supports."
+    }
+  ]
+}

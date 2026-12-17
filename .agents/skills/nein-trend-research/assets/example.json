@@ -1,0 +1,44 @@
+{
+  "as_of": "2026-12-11",
+  "window_days": 7,
+  "sources": [
+    {
+      "title": "Synthetic study release",
+      "published": "2026-12-10",
+      "event": "2026-12-09",
+      "kind": "primary",
+      "url": "https://example.com/release"
+    },
+    {
+      "title": "Synthetic forum post about an older event",
+      "published": "2026-12-10",
+      "event": "2026-11-15",
+      "kind": "community",
+      "url": "https://example.com/discussion"
+    }
+  ],
+  "comparisons": [
+    {
+      "metric": "Synthetic weekly unique mentions",
+      "url": "https://example.com/series",
+      "current": {
+        "start": "2026-12-05",
+        "end": "2026-12-11",
+        "value": 130,
+        "unit": "mentions",
+        "region": "ID",
+        "method": "weekly count",
+        "population": "same public channels"
+      },
+      "previous": {
+        "start": "2026-11-28",
+        "end": "2026-12-04",
+        "value": 100,
+        "unit": "mentions",
+        "region": "ID",
+        "method": "weekly count",
+        "population": "same public channels"
+      }
+    }
+  ]
+}

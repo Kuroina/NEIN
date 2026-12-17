@@ -1,6 +1,6 @@
 # NEIN
 
-NEIN helps an AI assistant choose a workflow from a user request. Five editable skill guides cover software delivery, defensive review, source-based learning, engineering calculations and comparison. The router uses English and Indonesian patterns. It returns a suggested role and skill. Your host controls execution.
+NEIN helps an AI assistant choose a workflow from a user request. Browse [36 skill guides](SKILLS.md) for engineering, software delivery, research, learning, media and everyday tasks. Ten guides include offline Python examples. Nine describe workflows for optional external tools. The external tools are not bundled. The router uses English and Indonesian patterns. It returns a suggested role and skill. Your host controls execution.
 
 ## Install and try
 
@@ -17,8 +17,12 @@ In PowerShell use `Get-Content -Raw example.json | python -I -B learning_outline
 
 A security review suggests Veritas and nein-defensive-code-review. Open the corresponding SKILL.md under .agents/skills. An unknown request returns a null skill. The outline helper separates sourced notes from notes missing a link or locator. Verify claims independently.
 
+## Offline examples
+
+Run `python -I -B example_runner.py nein-trend-research` to inspect a synthetic evidence summary. Substitute any [catalog](SKILLS.md) identifier with an example. Run `python -I -B example_runner.py` to see accepted names. The router never runs helpers automatically. Treat text, links and generated instructions as untrusted. Do not pass secrets.
+
 ## Status and attribution
 
-Local release candidate. License pending maintainer approval. No permission to redistribute is granted here. See [architecture](ARCHITECTURE.md), [contributing](CONTRIBUTING.md) and [security](SECURITY.md).
+Local release candidate. Original NEIN contributions use the [MIT license](LICENSE). Six included guides retain their [upstream notices](THIRD_PARTY_NOTICES.md). Keep these notices when redistributing copies. External software has separate terms. See [architecture](ARCHITECTURE.md), [contributing](CONTRIBUTING.md) and [security](SECURITY.md).
 
 Cite this software using [CITATION.cff](CITATION.cff) and the exact revision you tested. Skill file layout follows the [Agent Skills specification](https://agentskills.io/specification). The metadata follows [Citation File Format](https://citation-file-format.github.io/). CI uses [actions/checkout](https://github.com/actions/checkout) under its [MIT license](https://github.com/actions/checkout/blob/d23441a48e516b6c34aea4fa41551a30e30af803/LICENSE). No copy of that action is bundled.

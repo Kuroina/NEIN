@@ -1,0 +1,27 @@
+{
+  "as_of": "2026-12-11",
+  "include_recall": true,
+  "candidates": [
+    {
+      "topic_id": "echo",
+      "title": "Why canyon echoes arrive late",
+      "category": "science",
+      "source": "https://example.com/echo",
+      "source_checked": true
+    },
+    {
+      "topic_id": "visual-map",
+      "title": "How early maps showed distance",
+      "category": "history",
+      "source": "https://example.com/history",
+      "source_checked": true
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-10",
+      "topic_id": "echo",
+      "category": "science"
+    }
+  ]
+}

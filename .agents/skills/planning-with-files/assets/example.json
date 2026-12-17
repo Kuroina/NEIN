@@ -1,0 +1,17 @@
+{
+  "phases": [
+    {
+      "id": "discover",
+      "state": "complete",
+      "evidence": "Read-only inventory passed"
+    },
+    {
+      "id": "verify",
+      "state": "active"
+    },
+    {
+      "id": "publish",
+      "state": "blocked"
+    }
+  ]
+}

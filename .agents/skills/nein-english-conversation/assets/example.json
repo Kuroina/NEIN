@@ -1,0 +1,8 @@
+{
+  "mode": "roleplay",
+  "register": "casual",
+  "example": "I’ll catch up with you in a bit.",
+  "one_feedback": "Use 'in a bit' for an unspecified short time.",
+  "next_turn": "Where should we meet?",
+  "audio_reviewed": false
+}

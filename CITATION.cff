@@ -1,7 +1,111 @@
 cff-version: 1.2.0
-message: "Please cite NEIN and include the revision you used."
-title: "NEIN"
+message: Please cite NEIN and include the revision you used.
+title: NEIN
 type: software
 authors:
-  - name: "NEIN contributors"
-repository-code: "https://github.com/Kuroina/nein"
+- name: NEIN contributors
+repository-code: https://github.com/Kuroina/nein
+license: MIT
+references:
+- type: software
+  title: Panniantong/Agent-Reach
+  authors:
+  - name: Panniantong/Agent-Reach contributors
+  commit: 8d9ecc1f5521fe7d223cde782aaa4005695e2671
+  repository-code: https://github.com/Panniantong/Agent-Reach
+- type: software
+  title: wheresryan22/anatomy
+  authors:
+  - name: wheresryan22/anatomy contributors
+  commit: 1482e8469b0a9e0d8cc18ea2740a01423d29ae80
+  repository-code: https://github.com/wheresryan22/anatomy
+- type: software
+  title: emilkowalski/skills
+  authors:
+  - name: emilkowalski/skills contributors
+  commit: 8191efe18fc813cc77854c0b7dc10960d18130fa
+  repository-code: https://github.com/emilkowalski/skills
+- type: software
+  title: tt-a1i/archify
+  authors:
+  - name: tt-a1i/archify contributors
+  commit: 0533457447cf40c351ac2a1744ab642053b88a01
+  repository-code: https://github.com/tt-a1i/archify
+- type: software
+  title: mattpocock/skills
+  authors:
+  - name: mattpocock/skills contributors
+  commit: de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e
+  repository-code: https://github.com/mattpocock/skills
+- type: software
+  title: addyosmani/agent-skills
+  authors:
+  - name: addyosmani/agent-skills contributors
+  commit: 57d90c8b288b6d87787e6451f24af6e095ef4488
+  repository-code: https://github.com/addyosmani/agent-skills
+- type: software
+  title: op7418/guizang-ppt-skill
+  authors:
+  - name: op7418/guizang-ppt-skill contributors
+  commit: 93d21bf4a73a851907a6eb00acbf30618236667a
+  repository-code: https://github.com/op7418/guizang-ppt-skill
+- type: software
+  title: lemomo-ai/lemo-opuscar
+  authors:
+  - name: lemomo-ai/lemo-opuscar contributors
+  commit: 439b98af08b04400f8fd8a8dd19cd773c0c96532
+  repository-code: https://github.com/lemomo-ai/lemo-opuscar
+- type: software
+  title: librosa/librosa
+  authors:
+  - name: librosa/librosa contributors
+  commit: 684ed31e256f7584154687fbb03f40cd1ae7a996
+  repository-code: https://github.com/librosa/librosa
+- type: software
+  title: microsoft/markitdown
+  authors:
+  - name: microsoft/markitdown contributors
+  commit: 06dd724d5ea980f03a25de87a02f5d25c68addd3
+  repository-code: https://github.com/microsoft/markitdown
+- type: software
+  title: jgm/pandoc
+  authors:
+  - name: jgm/pandoc contributors
+  commit: b1cce4404b8c66bebe391a4e341204e1255bb039
+  repository-code: https://github.com/jgm/pandoc
+- type: software
+  title: DietrichGebert/ponytail
+  authors:
+  - name: DietrichGebert/ponytail contributors
+  commit: 14f133a35df6c6e629faaec19135c0aa79d05665
+  repository-code: https://github.com/DietrichGebert/ponytail
+- type: software
+  title: urschrei/pyzotero
+  authors:
+  - name: urschrei/pyzotero contributors
+  commit: 77f9d6b7e7d3e1e8a9f18b9d2640cea8298f8dc5
+  repository-code: https://github.com/urschrei/pyzotero
+- type: software
+  title: janestreet/agent_skills
+  authors:
+  - name: janestreet/agent_skills contributors
+  commit: 45a7e47ad18b692e0df94df5619bc38b482f3d51
+  repository-code: https://github.com/janestreet/agent_skills
+- type: software
+  title: obra/superpowers
+  authors:
+  - name: obra/superpowers contributors
+  commit: 22f0b463e7a5e579904dd6211a520321035526f7
+  repository-code: https://github.com/obra/superpowers
+- type: software
+  title: mvanhorn/last30days-skill
+  authors:
+  - name: mvanhorn/last30days-skill contributors
+  commit: 736e2ea715d52645f14542f448980166d49d5a05
+  repository-code: https://github.com/mvanhorn/last30days-skill
+- type: software
+  title: OthmanAdi/planning-with-files
+  authors:
+  - name: OthmanAdi/planning-with-files contributors
+  commit: 5ccd672eb06a2cfd339b477bbf65803029127c42
+  repository-code: https://github.com/OthmanAdi/planning-with-files

@@ -1,0 +1,22 @@
+{
+  "claims": [
+    {
+      "claim": "Water vapor can condense on a cool surface.",
+      "kind": "established"
+    },
+    {
+      "claim": "Yesterday a city changed its bus policy.",
+      "kind": "recent",
+      "source_ids": [
+        "notice"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "notice",
+      "url": "https://example.com/municipal-notice",
+      "checked": false
+    }
+  ]
+}
