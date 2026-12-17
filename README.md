@@ -30,7 +30,7 @@ Open the [defensive review guide](.agents/skills/nein-defensive-code-review/SKIL
 
 | Try this request | Selected skill | Suggested role |
 | --- | --- | --- |
-| `cek beban balok` | [Civil engineering](.agents/skills/nein-civil-engineering/SKILL.md) | Euclid |
+| `Audit Engineering` | [Civil engineering](.agents/skills/nein-civil-engineering/SKILL.md) | Euclid |
 | `reproduce a bug` | [Bug diagnosis](.agents/skills/diagnosing-bugs/SKILL.md) | Forge |
 | `diagram workflow` | [Workflow diagrams](.agents/skills/archify-local/SKILL.md) | Muse |
 
