@@ -21,6 +21,11 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(nein.route("hello", prefer="anatomy")["skill"], None)
         self.assertRaises(ValueError, nein.route, "hello", prefer="invalid")
 
+    def test_readme_examples(self):
+        for text, role in [("Audit Engineering", "Euclid"), ("cek beban balok", "Euclid"),
+                           ("reproduce a bug", "Forge"), ("diagram workflow", "Muse")]:
+            self.assertEqual(nein.route(text)["owner"], role)
+
     def test_priority(self):
         self.assertEqual(nein.route("security   review of Zotero", prefer="pyzotero-local")["owner"], "Veritas")
         self.assertEqual(nein.route("anatomy security review", explain=True)["reason"], "explicit_id")
