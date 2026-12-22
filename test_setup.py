@@ -11,6 +11,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "integrations"))
 import setup
+sys.path.insert(0, str(ROOT))
+import integrate
 
 
 def fixture(folder, name):
@@ -152,6 +154,43 @@ class SetupTests(unittest.TestCase):
                               ff["ffmpeg_wheel"]["url"])
                 self.assertIn({"linux": "linux-amd64", "win32": "windows", "darwin": "arm64-macOS"}[system],
                               native.resolve("pandoc", native.LOCKS / "pandoc.json")["url"])
+
+    def test_plan_all_integrations(self):
+        with patch.object(setup, "supported", return_value=True), patch.object(setup, "node_ok", return_value=True), \
+                patch.object(setup, "browser", return_value=Path(sys.executable)), \
+                patch.object(setup.importlib.util, "find_spec", return_value=True):
+            for tool in integrate.IDS:
+                result = integrate.plan(tool, self.root)
+                self.assertFalse(result["executed"])
+                self.assertEqual(result["skill"], tool)
+                if tool in integrate.PACKAGES:
+                    package = integrate.PACKAGES[tool]
+                    self.assertEqual(result["dependencies"]["packages"], {package: "missing"})
+                    self.assertEqual(result["setup"][4:], [package, "--runtime", str(self.root)])
+                else:
+                    self.assertIsNone(result["setup"])
+                    self.assertTrue(result["dependencies"]["ready"])
+        self.assertFalse(self.root.exists())
+
+    def test_plan_respects_scope(self):
+        with patch.object(setup, "diagnose", side_effect=AssertionError):
+            choice = integrate.plan("pandoc or librosa", self.root)
+            self.assertEqual(choice["reason"], "clarify")
+            self.assertIsNone(choice["setup"])
+            self.assertIsNone(integrate.plan("do not use pandoc", self.root)["setup"])
+        with patch.object(setup, "supported", return_value=False):
+            result = integrate.plan("konversi Word", self.root)
+            self.assertEqual(result["skill"], "pandoc-local")
+            self.assertIsNone(result["setup"])
+
+    def test_plan_cli(self):
+        cmd = [sys.executable, "-I", "-B", ROOT / "integrate.py", "--plan", "HTML to Markdown",
+               "--runtime", self.root]
+        result = json.loads(subprocess.check_output(cmd))
+        self.assertEqual(result["skill"], "markitdown-local")
+        self.assertFalse(result["executed"])
+        self.assertNotEqual(subprocess.run(cmd + ["--reviewed"], capture_output=True).returncode, 0)
+        self.assertFalse(self.root.exists())
 
     def test_node_version(self):
         with patch.object(setup.shutil, "which", return_value="node"):

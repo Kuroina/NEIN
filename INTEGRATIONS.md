@@ -8,6 +8,15 @@ The full installation targets Windows x64, Linux x64 (glibc 2.28+) and macOS 14+
 
 On Linux and macOS use `python3.12` if `python` points to another interpreter. Both default to `~/.local/share/NEIN-tools-v1`. To choose a different path, run `export NEIN_RUNTIME="$HOME/NEIN tools"`. Use native Python on Apple Silicon. Intel Macs can run the core router, but several pinned wheels are unavailable.
 
+## Plan one task offline
+
+Run `python -I -B integrate.py --plan "konversi Word"` to check Pandoc alone. The planner uses the same router as the CLI. It reads the selected runtime inventory and may check the local Node version. It never reads task documents, sends a request or starts an installation. Use `--runtime` and `--browser` to check custom locations. Explicit paths may appear in setup arguments.
+
+- `setup` contains an argument list only when one package is missing and prerequisites pass. Use the same Python interpreter when running the command.
+- `dependencies.ready` describes local dependencies. Live services and account access remain untested.
+- A guide without an integration returns a guide command. An unresolved choice returns options. Neither triggers dependency checks.
+- Exit code 0 means the plan was generated. Inspect the JSON for readiness or use `setup.py --doctor` for a pass/fail check.
+
 ## Check first, install what you need
 
 From a source checkout, start with the first command. With no package name it only checks the machine. A missing runtime is expected on the first run.

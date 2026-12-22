@@ -22,6 +22,45 @@ IDS = ("agent-reach", "anatomy", "archify-local", "guizang-ppt-local", "lemo-opu
        "librosa-audio-analysis", "markitdown-local", "pandoc-local", "pyzotero-local")
 
 
+def plan(request, root=None, browser=None):
+    """Check only the selected tool. No download, input files or tool execution."""
+    if str(ROOT.parent) not in sys.path:
+        sys.path.insert(0, str(ROOT.parent))
+    import nein
+
+    route = nein.route(request, explain=True)
+    tool = route["skill"]
+    result = {"skill": tool, "reason": route["reason"], "executed": False,
+              "options": route.get("options", []), "setup": None}
+    if tool not in IDS:
+        result["next"] = ("Choose one skill" if result["options"] and not tool else
+                          f"python -I nein.py --guide {tool}" if tool else "Describe one task")
+        return result
+
+    package = PACKAGES.get(tool)
+    if package:
+        report = runtime.diagnose(runtime.runtime_path(root), [package], browser)
+        if (report["packages"][package] == "missing"
+                and all(v == "ready" for v in report["checks"].values())):
+            result["setup"] = ["python", "-I", "-B", "integrations/setup.py", package]
+            if root:
+                result["setup"].extend(["--runtime", str(root)])
+            if browser and package == "lemo":
+                result["setup"].extend(["--browser", str(browser)])
+    else:
+        checks = {}
+        if tool == "anatomy":
+            checks["node"] = "ready" if runtime.node_ok() else "Install Node.js 20+ on PATH"
+        report = {"ready": all(v == "ready" for v in checks.values()), "checks": checks,
+                  "packages": {}, "remedies": {}}
+    result["dependencies"] = report
+    result["next"] = (f"python -I nein.py --guide {tool}" if report["ready"] else
+                      "Review setup arguments" if result["setup"] else "Resolve dependency checks")
+    result["access"] = {"agent-reach": "Public GitHub API", "pyzotero-local": "Local Zotero for live queries",
+                        "lemo-opuscar": "Browser executes reviewed HTML"}.get(tool, "Local files")
+    return result
+
+
 def workflow(runtime, node, source, target):
     # Only accept text labels. Never forward arbitrary paths, URLs or renderer options.
     if source.stat().st_size > 16384:
@@ -52,7 +91,9 @@ def workflow(runtime, node, source, target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("tool", choices=IDS)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("tool", nargs="?", choices=IDS)
+    action.add_argument("--plan", metavar="REQUEST", help="Suggest one tool and check its dependencies offline")
     parser.add_argument("--runtime", type=Path)
     parser.add_argument("--input", type=Path)
     parser.add_argument("--output", type=Path)
@@ -62,6 +103,11 @@ def main():
     parser.add_argument("--doctor", action="store_true")
     parser.add_argument("--bibliography", type=Path)
     args = parser.parse_args()
+    if args.plan is not None:
+        if any(x is not None for x in (args.input, args.output, args.query, args.bibliography)) or args.reviewed or args.doctor:
+            parser.error("--plan accepts only --runtime and --browser")
+        print(json.dumps(plan(args.plan, args.runtime, args.browser), indent=2))
+        return
     tool = args.tool
     rt = None
     if tool in PACKAGES:

@@ -84,6 +84,17 @@ The first example separates notes with source locators from claims that still ne
 | Draw a block, map a workflow, or prepare slides | Anatomy, Archify, Guizang | SVG or HTML |
 | Analyze audio or render a reviewed scene | Librosa, Lemo-Opuscar | Audio measurements or MP4 |
 
+### Find the smallest setup for a task
+
+From a source checkout, describe your task in English or Indonesian.
+
+```sh
+python -I -B integrate.py --plan "HTML to Markdown"
+python -I -B integrate.py --plan "analisis frekuensi"
+```
+
+The first command checks MarkItDown alone. The second checks Librosa. Both return JSON with local requirements, expected data access and any setup arguments to review. An ambiguous choice such as `pandoc or librosa` returns options. Planning never installs a package or runs a workflow.
+
 From a source checkout on **Windows x64, Linux x64 or macOS Apple Silicon with CPython 3.12**, check prerequisites, then install one package or all seven. A diagnostic requires no downloads. Existing verified packages are reused.
 
 ```powershell
