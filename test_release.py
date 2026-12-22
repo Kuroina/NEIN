@@ -13,7 +13,7 @@ import nein
 
 class ReleaseTests(unittest.TestCase):
     def test_tie_break(self):
-        prompt = "debug Zotero"
+        prompt = "Zotero debug"
         self.assertEqual(nein.route(prompt)["skill"], "pyzotero-local")
         r = nein.route(prompt, prefer="nein-software-delivery", explain=True)
         self.assertEqual(r["reason"], "preferred_tie")
