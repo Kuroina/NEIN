@@ -1,5 +1,7 @@
 # Architecture
 
+The [developer tools](STUDIO.md) live in `studio.py`. The portable entry point dispatches to the same router and developer commands as the source CLI. Explicit package paths are scoped to one call. Composition uses the existing router for each stage and orders prerequisites before dependents. It never dispatches an integration. The separate source-only `dashboard.py` runs the evaluators against synthetic fixtures.
+
 ```mermaid
 flowchart LR
     A[User request] --> B[Validate and normalize]

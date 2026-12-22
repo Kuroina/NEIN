@@ -218,3 +218,13 @@
 !/integrations/native.py
 !/integrations/python-tools/locks/linux-x64.json
 !/integrations/python-tools/locks/macos-arm64.json
+!/studio.py
+!/dashboard.py
+!/history.json
+!/test_studio.py
+!/STUDIO.md
+!/examples/
+!/examples/release-brief/
+!/examples/release-brief/skill.json
+!/examples/release-brief/SKILL.md
+!/examples/release-brief/LICENSE

@@ -1,4 +1,10 @@
-# Routing evaluation · 0.2.0
+# Routing evaluation
+
+Run `python -I -B dashboard.py --html benchmarks.html` and open the file locally. The JSON output without `--html` includes one-based error IDs. The eight workflow cases check ordered steps or abstention separately from routing. CI runs these checks alongside the thresholds below.
+
+[Historical counts](history.json) use each tagged router from v0.1.0 through v0.4.0 with the identical development and challenge labels. For v0.1.0 use the evaluator from v0.2.0. The newest column of results is computed from the checkout each time. The portable file does not bundle the evaluation fixtures.
+
+## Original routing changes in 0.2.0
 
 The question is whether the router picks the intended skill or correctly withholds a suggestion. No model, personal prompts, network calls or runtime integrations are involved.
 

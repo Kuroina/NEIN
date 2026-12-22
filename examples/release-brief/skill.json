@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "release-brief",
+  "license": "MIT",
+  "holder": "NEIN contributors",
+  "triggers": [
+    "draft release notes",
+    "catatan rilis"
+  ],
+  "requires": [
+    "verification-before-completion"
+  ],
+  "tests": [
+    [
+      "draft release notes",
+      "release-brief"
+    ],
+    [
+      "skip draft release notes",
+      null
+    ],
+    [
+      "buat catatan rilis",
+      "release-brief"
+    ],
+    [
+      "jangan buat catatan rilis",
+      null
+    ],
+    [
+      "draft release notes or pandoc",
+      null
+    ]
+  ]
+}

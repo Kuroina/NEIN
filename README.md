@@ -6,11 +6,28 @@
 
 **Choose a workflow for an AI assistant from an English or Indonesian request.** NEIN ranks matching skill guides locally, explains its choice, and leaves execution to the host. The router needs only Python. It makes no network calls and requires no API key.
 
-[Download](https://github.com/Kuroina/NEIN/releases/latest) · [36 skills](SKILLS.md) · [9 integrations](INTEGRATIONS.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+[Download](https://github.com/Kuroina/NEIN/releases/latest) · [Build a skill](STUDIO.md) · [36 skills](SKILLS.md) · [9 integrations](INTEGRATIONS.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+
+## Compose a workflow
+
+From a source checkout, try the example contributed skill.
+
+```sh
+python -I nein.py --studio validate examples/release-brief
+python -I nein.py --studio compose "reproduce a bug then draft release notes" --package examples/release-brief
+```
+
+| Step | Selected guide | Why |
+| --- | --- | --- |
+| 1 | `diagnosing-bugs` | The request starts with reproduction |
+| 2 | `verification-before-completion` | The release guide requires evidence |
+| 3 | `release-brief` | The local package matches the second task |
+
+The result is a JSON plan. You choose which steps to run. [Create your own package](STUDIO.md) or download the [offline benchmark dashboard](https://github.com/Kuroina/NEIN/releases/download/v0.5.0/benchmarks.html).
 
 ## Quick start
 
-Download **nein.pyz** from [Releases](https://github.com/Kuroina/NEIN/releases/latest) and run it with Python 3.10 or later. The portable file contains the router and all 36 Markdown guides. Use the source checkout for helper scripts, examples and external integrations.
+Download **nein.pyz** from [Releases](https://github.com/Kuroina/NEIN/releases/latest) and run it with Python 3.10 or later. The portable file contains the router, the skill development tools and all 36 Markdown guides. Use the source checkout for helper scripts, examples and external integrations.
 
 ```sh
 python -I nein.pyz "security review of Zotero" --explain
@@ -107,6 +124,8 @@ The [setup guide](INTEGRATIONS.md) covers platform requirements, data access and
 
 ## Routing benchmark
 
+Run `python -I -B dashboard.py --html benchmarks.html` to compare release history and inspect missed cases. Omit `--html` for JSON. The eight workflow examples are scored separately from single-skill routing.
+
 On 30 synthetic challenge requests, NEIN 0.2.0 made **27 correct decisions** compared with 16 in 0.1.0. Incorrect suggestions fell from 13 to 1, while missed requests rose from 1 to 2. See the [evaluation, remaining errors and reproduction steps](EVALUATION.md). The suite also includes 48 original regressions and 60 development cases.
 
 ## Development and verification
@@ -119,6 +138,8 @@ python -I -B test_release.py
 python -I -B benchmark.py
 python -I -B test_routing.py
 python -I -B test_setup.py
+python -I -B test_studio.py
+python -I -B dashboard.py --check
 python -I -B evaluate.py --check
 python -I -B evaluate.py --challenge --check
 node integrations/anatomy/smoke.mjs

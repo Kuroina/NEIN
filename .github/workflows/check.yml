@@ -24,6 +24,9 @@ jobs:
       - run: python -I -B benchmark.py
       - run: python -I -B test_routing.py
       - run: python -I -B test_setup.py
+      - run: python -I -B test_studio.py
+      - run: python -I -B nein.py --studio validate examples/release-brief
+      - run: python -I -B dashboard.py --check --html benchmarks.html
       - run: python -I -B evaluate.py --check
       - run: python -I -B evaluate.py --challenge --check
       - run: node integrations/anatomy/smoke.mjs

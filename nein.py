@@ -6,7 +6,7 @@ import re
 import sys
 import zipfile
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 
 ROOT = Path(__file__).resolve().parent
 RULES = [
@@ -166,7 +166,12 @@ def route(request, *, source="user", solo=False, prefer=None, explain=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    if sys.argv[1:2] == ["--studio"]:
+        if not getattr(globals().get("__loader__"), "archive", None):
+            sys.path.insert(0, str(ROOT))
+        import studio
+        return studio.main(sys.argv[2:])
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Developer tools: --studio --help")
     parser.add_argument("--version", action="version", version="NEIN " + VERSION)
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("request", nargs="?")

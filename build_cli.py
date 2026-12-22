@@ -10,7 +10,7 @@ import nein
 
 
 def build(output):
-    files = {"__main__.py": "nein.py", "LICENSE": "LICENSE", "CITATION.cff": "CITATION.cff",
+    files = {"nein.py": "nein.py", "studio.py": "studio.py", "LICENSE": "LICENSE", "CITATION.cff": "CITATION.cff",
              "THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md"}
     for name in nein.OWNERS:
         entry = f".agents/skills/{name}/SKILL.md"
@@ -20,6 +20,7 @@ def build(output):
         notice = f".agents/skills/{name}/references/upstream.txt"
         files[notice] = notice
     with zipfile.ZipFile(output, "x") as archive:
+        archive.writestr(zipfile.ZipInfo("__main__.py"), b"import nein\nnein.main()\n")
         for dest, src in sorted(files.items()):
             data = (ROOT / src).read_bytes().replace(b"\r\n", b"\n")
             archive.writestr(zipfile.ZipInfo(dest), data)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Create and validate local skill packages from source or the portable CLI.
+- Compose ordered plans with prerequisites, exclusions and clarification on ambiguous steps.
+- Add a bilingual release brief example and verify its MIT text and routing cases in CI.
+- Generate an offline HTML or JSON report with historical routing scores and eight separate workflow checks.
+
 ## 0.4.0
 
 - Plan a task offline with `integrate.py --plan`. Check only the suggested integration and review the setup it needs.

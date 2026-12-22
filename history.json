@@ -1,0 +1,62 @@
+{
+  "0.1.0": {
+    "revision": "1a453b3",
+    "development": {
+      "correct": 33,
+      "wrong": 7,
+      "missed": 5,
+      "false_route": 15
+    },
+    "challenge": {
+      "correct": 16,
+      "wrong": 4,
+      "missed": 1,
+      "false_route": 9
+    }
+  },
+  "0.2.0": {
+    "revision": "f9a5e91",
+    "development": {
+      "correct": 60,
+      "wrong": 0,
+      "missed": 0,
+      "false_route": 0
+    },
+    "challenge": {
+      "correct": 27,
+      "wrong": 1,
+      "missed": 2,
+      "false_route": 0
+    }
+  },
+  "0.3.0": {
+    "revision": "21d328b",
+    "development": {
+      "correct": 60,
+      "wrong": 0,
+      "missed": 0,
+      "false_route": 0
+    },
+    "challenge": {
+      "correct": 27,
+      "wrong": 1,
+      "missed": 2,
+      "false_route": 0
+    }
+  },
+  "0.4.0": {
+    "revision": "3712b74",
+    "development": {
+      "correct": 60,
+      "wrong": 0,
+      "missed": 0,
+      "false_route": 0
+    },
+    "challenge": {
+      "correct": 27,
+      "wrong": 1,
+      "missed": 2,
+      "false_route": 0
+    }
+  }
+}
