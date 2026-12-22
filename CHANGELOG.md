@@ -5,7 +5,7 @@
 - Plan a task offline with `integrate.py --plan`. Check only the suggested integration and review the setup it needs.
 - Add hash-pinned Linux x64 and macOS arm64 dependencies to the CPython 3.12 installer. Preserve Windows runtime receipts.
 - Discover Chromium browsers on Linux and macOS and verify native executable permissions.
-- Run nine integrations per OS with per-check summaries, a live public GitHub read and a synthetic Zotero HTTP endpoint.
+- Run nine integrations on Windows and Linux, plus Apple Silicon on manual runs, with per-check summaries, a live public GitHub read and a synthetic Zotero HTTP endpoint.
 
 ## 0.3.0
 

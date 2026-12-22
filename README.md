@@ -103,7 +103,7 @@ python -I -B integrations/setup.py all
 python -I -B integrate.py markitdown-local --input integrations/examples/source.html
 ```
 
-The [setup guide](INTEGRATIONS.md) covers platform requirements, data access and examples. Each [CI run](https://github.com/Kuroina/NEIN/actions/workflows/check.yml) tests all nine tools on three operating systems. Open the integration job summaries for individual results. Pyzotero uses a synthetic library on loopback.
+The [setup guide](INTEGRATIONS.md) covers platform requirements, data access and examples. Each [CI run](https://github.com/Kuroina/NEIN/actions/workflows/check.yml) tests all nine tools on Windows and Ubuntu. Manual runs also test macOS 26 on Apple Silicon. Open the integration job summaries for individual results. Pyzotero uses a synthetic library on loopback.
 
 ## Routing benchmark
 
@@ -111,7 +111,7 @@ On 30 synthetic challenge requests, NEIN 0.2.0 made **27 correct decisions** com
 
 ## Development and verification
 
-Run the same offline checks used by [CI](.github/workflows/check.yml). CI targets Linux, Windows and macOS 15 (Intel) with Python 3.10 and 3.14. The separate integration jobs use Python 3.12 and include Apple Silicon. The projection test requires Node.js.
+Run the same offline checks used by [CI](.github/workflows/check.yml). CI targets Linux, Windows and macOS 15 (Intel) with Python 3.10 and 3.14. The integration jobs use Python 3.12. The projection test requires Node.js.
 
 ```sh
 python -I -B test_nein.py

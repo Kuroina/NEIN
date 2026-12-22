@@ -89,7 +89,7 @@ python -I -B integrate.py pyzotero-local --doctor
 
 ## CI coverage
 
-[Workflow summaries](https://github.com/Kuroina/NEIN/actions/workflows/check.yml) report each check on Windows x64, Ubuntu 24.04 x64 and macOS 26 arm64. Each runner installs into an empty directory with a space in its name, executes the suite, verifies the file inventory and repeats setup. Native downloads use [Linux](integrations/python-tools/locks/linux-x64.json) and [macOS](integrations/python-tools/locks/macos-arm64.json) hashes alongside the original Windows locks. Universal Python wheels are shared.
+[Workflow summaries](https://github.com/Kuroina/NEIN/actions/workflows/check.yml) report each check on Windows x64 and Ubuntu 24.04 x64. Select **Run workflow** to include macOS 26 arm64. Automatic runs keep the Intel Mac core suite. Each runner installs into an empty directory with a space in its name, executes the suite, verifies the file inventory and repeats setup. Native downloads use [Linux](integrations/python-tools/locks/linux-x64.json) and [macOS](integrations/python-tools/locks/macos-arm64.json) hashes alongside the original Windows locks. Universal Python wheels are shared.
 
 | Integration | Required output on each runner |
 | --- | --- |

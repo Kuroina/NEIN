@@ -44,6 +44,12 @@ def run(work, args):
                "--runtime", args.runtime, *params]
         p = subprocess.run(cmd, cwd=work, timeout=220, capture_output=True)
         if reject != (p.returncode != 0):
+            if tool == "agent-reach" and p.stdout:
+                failure = json.loads(p.stdout)
+                status = failure.get("http_status")
+                if isinstance(status, int):
+                    raise RuntimeError(f"Agent Reach public GitHub HTTP {status}")
+                raise RuntimeError("Agent Reach could not retrieve a public repository")
             raise RuntimeError(f"{tool} unexpected status {p.returncode}: " + p.stderr.decode("utf8", "replace")[-450:])
         return p.stdout.decode("utf8")
 
