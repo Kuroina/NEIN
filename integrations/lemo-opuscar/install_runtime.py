@@ -1,4 +1,4 @@
-"""Install checksum-pinned Lemo runtime prerequisites into an isolated Windows folder."""
+"""Install checksum-pinned Lemo runtime prerequisites into an isolated folder."""
 import argparse
 import base64
 import hashlib
@@ -9,6 +9,10 @@ import shutil
 import tarfile
 import urllib.request
 import zipfile
+
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import native
 
 
 def download(url, expected_size, limit):
@@ -29,12 +33,12 @@ def verify_ffmpeg(executable, lock):
 
 
 def install(lock_file, runtime):
-    lock = json.loads(lock_file.read_text(encoding="utf-8"))
+    lock = native.resolve("lemo", lock_file)
     runtime.mkdir(parents=True, exist_ok=True)
     receipt = runtime / "dependencies-installed.json"
     if receipt.is_file():
         installed = json.loads(receipt.read_text(encoding="utf-8"))
-        executable = runtime / "bin/ffmpeg.exe"
+        executable = runtime / ("bin/ffmpeg" + native.SUFFIX)
         playwright = runtime / "node_modules/playwright-core/package.json"
         previous_lock = {key: value for key, value in lock.items() if key != "ffmpeg_executable_sha256"}
         if ((installed == lock or installed == previous_lock) and playwright.is_file()
@@ -54,7 +58,7 @@ def install(lock_file, runtime):
         raise ValueError("Unexpected FFmpeg distribution host.")
     if not playwright_cfg["resolved"].startswith("https://registry.npmjs.org/playwright-core/"):
         raise ValueError("Unexpected npm package host.")
-    wheel = download(ffmpeg_cfg["url"], ffmpeg_cfg["size"], 40000000)
+    wheel = download(ffmpeg_cfg["url"], ffmpeg_cfg["size"], 80000000)
     if hashlib.sha256(wheel).hexdigest() != ffmpeg_cfg["sha256"]:
         raise ValueError("FFmpeg package SHA-256 mismatch.")
     tar = download(playwright_cfg["resolved"], None, 10000000)
@@ -62,14 +66,16 @@ def install(lock_file, runtime):
         raise ValueError("Playwright package integrity mismatch.")
 
     with zipfile.ZipFile(io.BytesIO(wheel)) as package:
-        matches = [n for n in package.namelist() if n.startswith("imageio_ffmpeg/binaries/ffmpeg-") and n.endswith(".exe")]
+        matches = [n for n in package.namelist() if n.startswith("imageio_ffmpeg/binaries/ffmpeg-") and n.endswith(native.SUFFIX)]
         if len(matches) != 1:
             raise ValueError("Expected a single FFmpeg executable in the wheel.")
         binary = package.read(matches[0])
-        if not binary.startswith(b"MZ") or hashlib.sha256(binary).hexdigest() != lock["ffmpeg_executable_sha256"]:
+        if hashlib.sha256(binary).hexdigest() != lock["ffmpeg_executable_sha256"]:
             raise ValueError("FFmpeg executable does not match its pin.")
     ffmpeg_dir.mkdir()
-    (ffmpeg_dir / "ffmpeg.exe").write_bytes(binary)
+    executable = ffmpeg_dir / ("ffmpeg" + native.SUFFIX)
+    executable.write_bytes(binary)
+    executable.chmod(0o755)
     package_root = node_modules / "playwright-core"
     with tarfile.open(fileobj=io.BytesIO(tar), mode="r:gz") as archive:
         for member in archive.getmembers():

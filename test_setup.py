@@ -16,6 +16,7 @@ import setup
 def fixture(folder, name):
     target = setup.location(folder, name)
     setup.write(target / setup.ENTRY[name], b"fixture")
+    (target / setup.ENTRY[name]).chmod(0o755)
     setup.write(target / "support.txt", b"content")
 
 
@@ -107,6 +108,32 @@ class SetupTests(unittest.TestCase):
             self.assertNotEqual(report["checks"]["node"], "ready")
             self.assertNotEqual(report["checks"]["browser"], "ready")
             self.assertNotIn("node", setup.diagnose(self.root, ["pandoc"])["checks"])
+
+    def test_native_variants(self):
+        native = setup.native
+        for system, arch, expected in [("win32", "AMD64", "windows-x64"),
+                                       ("linux", "x86_64", "linux-x64"),
+                                       ("darwin", "arm64", "macos-arm64"),
+                                       ("darwin", "x86_64", None), ("linux", "aarch64", None)]:
+            with patch.object(sys, "platform", system), patch.object(native.platform, "machine", return_value=arch):
+                self.assertEqual(native.target(), expected)
+                if expected is None:
+                    self.assertRaises(ValueError, native.resolve, "pandoc", native.LOCKS / "pandoc.json")
+                    continue
+                for name in setup.PYTHON_TOOLS:
+                    path = native.LOCKS / (name + ".json")
+                    files = native.resolve(name, path)["files"]
+                    original = json.loads(path.read_bytes())["files"]
+                    self.assertEqual(len(files), len(original))
+                    for old, new in zip(original, files):
+                        self.assertEqual(old["wheel"].split("-")[:2], new["wheel"].split("-")[:2])
+                        self.assertTrue(new["url"].endswith("/" + new["wheel"]))
+                        self.assertRegex(new["sha256"], r"^[0-9a-f]{64}$")
+                ff = native.resolve("lemo", setup.HERE / "lemo-opuscar/dependencies.json")
+                self.assertIn({"linux": "manylinux", "win32": "win_amd64", "darwin": "arm64"}[system],
+                              ff["ffmpeg_wheel"]["url"])
+                self.assertIn({"linux": "linux-amd64", "win32": "windows", "darwin": "arm64-macOS"}[system],
+                              native.resolve("pandoc", native.LOCKS / "pandoc.json")["url"])
 
     def test_node_version(self):
         with patch.object(setup.shutil, "which", return_value="node"):

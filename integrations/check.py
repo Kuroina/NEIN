@@ -2,6 +2,10 @@
 import argparse
 import json
 import math
+import os
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from threading import Thread
+from urllib.parse import parse_qs, urlsplit
 from pathlib import Path
 import struct
 import subprocess
@@ -17,6 +21,23 @@ import setup as runtime
 EX = BASE / "examples"
 
 
+class Library(BaseHTTPRequestHandler):
+    """Exercise the Pyzotero client over loopback without a personal library."""
+
+    def do_GET(self):
+        url = urlsplit(self.path)
+        if url.path != "/api/users/0/items/top" or parse_qs(url.query).get("q") != ["29382057"]:
+            self.send_error(400)
+            return
+        data = json.dumps([{"data": {"title": "NEIN Synthetic Integration 29382057",
+                                      "key": "NEINFIX1", "itemType": "book"}}]).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
 def run(work, args):
     def call(tool, *params, reject=False):
         cmd = [sys.executable, "-I", "-B", "-X", "utf8", BASE.parent / "integrate.py", tool,
@@ -30,6 +51,9 @@ def run(work, args):
         if not condition:
             raise RuntimeError(label)
         print("PASS", label, flush=True)
+        if args.fixture and os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as summary:
+                print("- PASS", label, file=summary)
 
     svg = work / "block.svg"
     call("anatomy", "--input", EX / "block.json", "--output", svg)
@@ -69,7 +93,17 @@ def run(work, args):
     data = json.loads(call("librosa-audio-analysis", "--input", wav))
     check(data["dominant_bin_hz"] == 440 and abs(data["rms"] - 0.17678) < 0.0001, "Librosa 440 Hz and RMS")
     check(json.loads(call("pyzotero-local", "--doctor"))["synthetic_local_api"] == "passed", "Pyzotero synthetic transport")
-    if args.test_library:
+    if args.fixture:
+        with HTTPServer(("127.0.0.1", 23119), Library) as server:
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                rows = json.loads(call("pyzotero-local", "--query", "29382057"))
+                check(len(rows) == 1 and rows[0]["key"] == "NEINFIX1", "Pyzotero loopback search")
+            finally:
+                server.shutdown()
+                thread.join()
+    elif args.test_library:
         rows = json.loads(call("pyzotero-local", "--query", "29382057"))
         check(any(r["title"] == "NEIN Synthetic Integration 29382057" for r in rows), "Pyzotero Desktop fixture")
     else:
@@ -93,7 +127,9 @@ if __name__ == "__main__":
     parser.add_argument("--runtime", type=Path)
     parser.add_argument("--browser", type=Path)
     parser.add_argument("--online", action="store_true")
-    parser.add_argument("--test-library", action="store_true")
+    library = parser.add_mutually_exclusive_group()
+    library.add_argument("--test-library", action="store_true")
+    library.add_argument("--fixture", action="store_true", help="Start a synthetic loopback API on port 23119")
     parser.add_argument("--artifacts", type=Path)
     args = parser.parse_args()
     args.runtime = runtime.runtime_path(args.runtime)

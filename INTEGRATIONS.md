@@ -1,10 +1,12 @@
 # Run the nine integrations
 
-The offline router never installs packages, opens a browser or sends requests. Run the following PowerShell commands explicitly from the checkout root. No credentials are required. Use a disposable directory for new outputs.
+The offline router never installs packages, opens a browser or sends requests. Run the following commands explicitly from the checkout root. No credentials are required. Use a disposable directory for new outputs.
 
 ## Prerequisites
 
-The full installation targets Windows x64, CPython 3.12 with pip, Node 20 or newer on PATH and Edge or Chrome. Use short local paths. A local Zotero Desktop session is optional. Only the public GitHub reader and the installer need internet access. Review the [third-party notices](THIRD_PARTY_NOTICES.md) before use.
+The full installation targets Windows x64, Linux x64 (glibc 2.28+) and macOS 14+ (Apple Silicon). Use CPython 3.12 with pip, Node 20 or newer on PATH and Edge or Chrome. Use short local paths. A local Zotero Desktop session is optional. Only the public GitHub reader and the installer need internet access. Review the [third-party notices](THIRD_PARTY_NOTICES.md) before use.
+
+On Linux and macOS use `python3.12` if `python` points to another interpreter. Both default to `~/.local/share/NEIN-tools-v1`. To choose a different path, run `export NEIN_RUNTIME="$HOME/NEIN tools"`. Use native Python on Apple Silicon. Intel Macs can run the core router, but several pinned wheels are unavailable.
 
 ## Check first, install what you need
 
@@ -38,7 +40,7 @@ Agent Reach and Anatomy ship with the source. Anatomy requires Node 20+. The dia
 
 ### Paths and recovery
 
-The default location is `%LOCALAPPDATA%\NEIN-tools-v1`. Override it for one session with `$env:NEIN_RUNTIME` or one command with `--runtime`. Video rendering discovers Edge or Chrome in standard Windows locations. Use `NEIN_BROWSER` or `--browser` for a custom executable. Explicit flags take priority. Use trusted local paths outside the checkout.
+The Windows default is `%LOCALAPPDATA%\NEIN-tools-v1`. Override it for one session with `$env:NEIN_RUNTIME` or one command with `--runtime`. Video rendering discovers Edge or Chrome in standard Windows and macOS locations. Linux searches PATH for Chrome, Chromium or Edge. Use `NEIN_BROWSER` or `--browser` for a custom executable. Explicit flags take priority. Use trusted local paths outside the checkout.
 
 The installer stages each package separately and checks pinned downloads before saving a local SHA-256 inventory. Repeating the command skips verified installations. If a download fails, correct the cause and repeat the command. Successfully installed packages remain usable. The installer does not delete or replace old packages.
 
@@ -75,9 +77,25 @@ python -I -B integrate.py pyzotero-local --doctor
 - Pandoc converts local MD, HTML, EPUB or DOCX into MD, HTML or DOCX. Add --bibliography with a trusted BibTeX or CSL JSON path for citation processing.
 - Pyzotero --doctor uses a simulated response. For an authorized [Zotero Desktop local API](https://www.zotero.org/support/dev/web_api/v3/local_api) replace --doctor with --query "search terms". Results contain selected record metadata. Do not post those results publicly.
 
+## CI coverage
+
+[Workflow summaries](https://github.com/Kuroina/NEIN/actions/workflows/check.yml) report each check on Windows x64, Ubuntu 24.04 x64 and macOS 15 arm64. Each runner installs into an empty directory with a space in its name, executes the suite, verifies the file inventory and repeats setup. Native downloads use [Linux](integrations/python-tools/locks/linux-x64.json) and [macOS](integrations/python-tools/locks/macos-arm64.json) hashes alongside the original Windows locks. Universal Python wheels are shared.
+
+| Integration | Required output on each runner |
+| --- | --- |
+| Anatomy | SVG paths and preservation of an existing file |
+| Archify | Workflow labels and rejection of unsafe markup |
+| Guizang | Two slides with escaped text and content policy |
+| MarkItDown | Markdown heading and table |
+| Pandoc | DOCX round trip with a formatted citation |
+| Librosa | 440 Hz peak and expected RMS |
+| Pyzotero | Parsed record from a synthetic API on localhost |
+| Agent Reach | Public GitHub URL for python/cpython |
+| Lemo | Review guard, MP4 container and FFmpeg decode |
+
 ## Verify the installation
 
-Inspect the bundled video scene before testing. The suite renders it, generates a 440 Hz WAV and exercises the converters. The optional --online flag reads python/cpython. Use --test-library only with a separate test instance of Zotero on port 23119 containing a synthetic book titled NEIN Synthetic Integration 29382057. The suite never inserts a record. Omitted live checks report SKIP. Remove --artifacts to use temporary outputs.
+Inspect the bundled video scene before testing. The suite renders it, generates a 440 Hz WAV and exercises the converters. For the CI scenario run `python -I -B integrations/check.py --online --fixture` with port 23119 free. The fixture starts a temporary synthetic HTTP service and requires no Zotero account or Desktop installation. The optional --online flag reads python/cpython. Use --test-library only with a separate test instance of Zotero on port 23119 containing a synthetic book titled NEIN Synthetic Integration 29382057. The suite never inserts a record. Omitted live checks report SKIP. Remove --artifacts to use temporary outputs.
 
 ```powershell
 python -I -B test_nein.py

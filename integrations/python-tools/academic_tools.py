@@ -7,6 +7,9 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import native
+
 
 HERE = Path(__file__).resolve().parent
 PANDOC_FORMATS = {".md": "markdown", ".html": "html", ".docx": "docx", ".epub": "epub"}
@@ -14,13 +17,13 @@ PANDOC_OUTPUTS = {key: PANDOC_FORMATS[key] for key in (".md", ".html", ".docx")}
 
 
 def convert(args):
-    lock = json.loads((HERE / "locks/pandoc.json").read_bytes())
-    executable = args.runtime.resolve(strict=True) / f"pandoc-{lock['version']}.exe"
+    lock = native.resolve("pandoc", HERE / "locks/pandoc.json")
+    executable = args.runtime.resolve(strict=True) / f"pandoc-{lock['version']}{native.SUFFIX}"
     if executable.is_symlink():
         raise ValueError("The pinned Pandoc executable must be a regular file.")
     with executable.open("rb") as binary:
         if hashlib.file_digest(binary, "sha256").hexdigest() != lock["executable_sha256"]:
-            raise ValueError("Pandoc executable does not match the verified Windows release.")
+            raise ValueError("Pandoc executable does not match the verified release.")
 
     source = args.input.resolve(strict=True)
     output = args.output
@@ -93,7 +96,7 @@ def zotero_search(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="tool", required=True)
-    pandoc = commands.add_parser("pandoc", help="Convert authorized local documents with the pinned Windows executable.")
+    pandoc = commands.add_parser("pandoc", help="Convert authorized local documents with the pinned executable.")
     pandoc.add_argument("--runtime", type=Path, required=True)
     pandoc.add_argument("--input", type=Path, required=True)
     pandoc.add_argument("--output", type=Path, required=True)

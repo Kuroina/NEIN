@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Add hash-pinned Linux x64 and macOS arm64 dependencies to the CPython 3.12 installer. Preserve Windows runtime receipts.
+- Discover Chromium browsers on Linux and macOS and verify native executable permissions.
+- Run nine integrations per OS with per-check summaries, a live public GitHub read and a synthetic Zotero HTTP endpoint.
+
 ## 0.3.0
 
 - Run the portable CLI with --doctor to verify Python and embedded guides.

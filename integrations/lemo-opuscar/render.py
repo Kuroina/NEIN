@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 # The documented `python -I` invocation omits the script directory.
 sys.path.insert(0, str(HERE))
 from install_runtime import verify_ffmpeg
+import native
 
 ORIGINAL = HERE / "upstream"
 PAGE_ANCHOR = "const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });"
@@ -45,8 +46,8 @@ def run(args):
         raise ValueError("Use only a reviewed or original scene.")
     if not (runtime / "node_modules/playwright-core/package.json").is_file():
         raise ValueError("Missing pinned Playwright. Run install_runtime.py.")
-    ffmpeg = runtime / "bin/ffmpeg.exe"
-    verify_ffmpeg(ffmpeg, json.loads((HERE / "dependencies.json").read_bytes()))
+    ffmpeg = runtime / ("bin/ffmpeg" + native.SUFFIX)
+    verify_ffmpeg(ffmpeg, native.resolve("lemo", HERE / "dependencies.json"))
     match = re.fullmatch(r"([1-9]\d{2,3})x([1-9]\d{2,3})", args.size)
     if not match or any(not 160 <= int(v) <= 1920 or int(v) % 2 for v in match.groups()):
         raise ValueError("Expected an even render size from 160 to 1920 pixels per axis.")

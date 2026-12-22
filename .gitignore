@@ -215,3 +215,6 @@
 !/challenge.json
 
 !/test_setup.py
+!/integrations/native.py
+!/integrations/python-tools/locks/linux-x64.json
+!/integrations/python-tools/locks/macos-arm64.json

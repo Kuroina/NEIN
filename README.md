@@ -1,6 +1,6 @@
 # NEIN
 
-[![Offline checks](https://github.com/Kuroina/NEIN/actions/workflows/check.yml/badge.svg)](https://github.com/Kuroina/NEIN/actions/workflows/check.yml)
+[![Core and integrations](https://github.com/Kuroina/NEIN/actions/workflows/check.yml/badge.svg)](https://github.com/Kuroina/NEIN/actions/workflows/check.yml)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-306998)](https://github.com/Kuroina/NEIN/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-276749)](LICENSE)
 
@@ -84,7 +84,7 @@ The first example separates notes with source locators from claims that still ne
 | Draw a block, map a workflow, or prepare slides | Anatomy, Archify, Guizang | SVG or HTML |
 | Analyze audio or render a reviewed scene | Librosa, Lemo-Opuscar | Audio measurements or MP4 |
 
-From a source checkout on **Windows x64 with Python 3.12**, check prerequisites, then install one package or all seven. A diagnostic requires no downloads. Existing verified packages are reused.
+From a source checkout on **Windows x64, Linux x64 or macOS Apple Silicon with CPython 3.12**, check prerequisites, then install one package or all seven. A diagnostic requires no downloads. Existing verified packages are reused.
 
 ```powershell
 python -I -B integrations/setup.py --doctor
@@ -92,7 +92,7 @@ python -I -B integrations/setup.py all
 python -I -B integrate.py markitdown-local --input integrations/examples/source.html
 ```
 
-The [Windows setup guide](INTEGRATIONS.md) covers installation, data access, examples, and end-to-end checks. The full suite has been tested on Windows x64 with Python 3.12, Node.js, Edge, and a separate Zotero Desktop test profile. Other platforms have not been verified for the full suite.
+The [setup guide](INTEGRATIONS.md) covers platform requirements, data access and examples. Each [CI run](https://github.com/Kuroina/NEIN/actions/workflows/check.yml) tests all nine tools on three operating systems. Open the integration job summaries for individual results. Pyzotero uses a synthetic library on loopback.
 
 ## Routing benchmark
 
@@ -100,7 +100,7 @@ On 30 synthetic challenge requests, NEIN 0.2.0 made **27 correct decisions** com
 
 ## Development and verification
 
-Run the same offline checks used by [CI](.github/workflows/check.yml). CI targets Linux, Windows and macOS 15 (Intel) with Python 3.10 and 3.14. Apple Silicon remains unverified. The projection test requires Node.js.
+Run the same offline checks used by [CI](.github/workflows/check.yml). CI targets Linux, Windows and macOS 15 (Intel) with Python 3.10 and 3.14. The separate integration jobs use Python 3.12 and include Apple Silicon. The projection test requires Node.js.
 
 ```sh
 python -I -B test_nein.py

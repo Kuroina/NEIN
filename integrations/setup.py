@@ -1,4 +1,4 @@
-"""Fetch pinned optional dependencies outside the checkout. Windows x64, CPython 3.12."""
+"""Fetch pinned optional dependencies outside the checkout. CPython 3.12."""
 import argparse
 import hashlib
 import importlib.util
@@ -10,11 +10,15 @@ import shutil
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
+import tarfile
 import tempfile
 import urllib.request
 import zipfile
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import native
+
 GU = "https://raw.githubusercontent.com/op7418/guizang-ppt-skill/93d21bf4a73a851907a6eb00acbf30618236667a/"
 ARCH = "https://raw.githubusercontent.com/tt-a1i/archify/0533457447cf40c351ac2a1744ab642053b88a01/archify.zip"
 PACKAGES = ("pandoc", "archify", "guizang", "lemo", "pyzotero", "markitdown", "librosa")
@@ -46,12 +50,21 @@ def unpack(root, name):
         data = fetch(GU + "assets/template-swiss.html", "7e3d89f3f7f3fc2ae214e6505622917200d53bbe18de2c8b11530cabb0fdbdb0")
         write(target / "assets/template-swiss.html", data)
     elif name == "pandoc":
-        lock = json.loads((tools / "locks/pandoc.json").read_bytes())
-        with zipfile.ZipFile(io.BytesIO(fetch(lock["url"], lock["archive_sha256"]))) as archive:
-            data = archive.read("pandoc-3.14/pandoc.exe")
+        lock = native.resolve(name, tools / "locks/pandoc.json")
+        source = io.BytesIO(fetch(lock["url"], lock["archive_sha256"]))
+        if lock["url"].endswith(".tar.gz"):
+            with tarfile.open(fileobj=source, mode="r:gz") as archive:
+                member = archive.getmember(lock["member"])
+                if not member.isfile():
+                    raise ValueError("Expected regular Pandoc binary")
+                data = archive.extractfile(member).read()
+        else:
+            with zipfile.ZipFile(source) as archive:
+                data = archive.read(lock.get("member", "pandoc-3.14/pandoc.exe"))
         if hashlib.sha256(data).hexdigest() != lock["executable_sha256"]:
             raise ValueError("Pandoc executable mismatch")
-        write(target / "pandoc-3.14.exe", data)
+        write(target / ENTRY[name], data)
+        (target / ENTRY[name]).chmod(0o755)
     elif name == "archify":
         data = fetch(ARCH, "9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277")
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
@@ -70,9 +83,9 @@ PYTHON_TOOLS = ("librosa", "markitdown", "pyzotero")
 RECEIPT = ".nein-install.json"
 ENTRY = {
     "archify": "archify/renderers/workflow/render-workflow.mjs",
-    "pandoc": "pandoc-3.14.exe",
+    "pandoc": "pandoc-3.14" + native.SUFFIX,
     "guizang": "assets/template-swiss.html",
-    "lemo": "bin/ffmpeg.exe",
+    "lemo": "bin/ffmpeg" + native.SUFFIX,
     **{name: f"packages/{name}/__init__.py" for name in PYTHON_TOOLS},
 }
 
@@ -96,6 +109,11 @@ def pin(name):
         return GU
     path = (HERE / "lemo-opuscar/dependencies.json" if name == "lemo"
             else HERE / "python-tools/locks" / (name + ".json"))
+    # Preserve existing Windows receipts. Bind Unix receipts to resolved assets.
+    key = native.target()
+    if key and key != "windows-x64":
+        spec = native.resolve(name, path)
+        return hashlib.sha256(json.dumps([key, spec], sort_keys=True).encode()).hexdigest()
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
@@ -133,6 +151,8 @@ def state(root, name):
             return "missing"
         if not (folder / ENTRY[name]).is_file():
             return "incomplete"
+        if name in ("pandoc", "lemo") and not os.access(folder / ENTRY[name], os.X_OK):
+            return "not-executable"
         receipt = folder / RECEIPT
         if not receipt.is_file():
             return "unmanaged"
@@ -167,16 +187,36 @@ def install(root, name):
     return "installed"
 
 
+def linux_supported():
+    family, version = platform.libc_ver()
+    try:
+        return family == "glibc" and tuple(map(int, version.split(".")[:2])) >= (2, 28)
+    except ValueError:
+        return False
+
+
 def supported():
-    return (sys.platform == "win32" and platform.python_implementation() == "CPython"
+    return (native.target() is not None and platform.python_implementation() == "CPython"
             and sys.version_info[:2] == (3, 12) and sys.maxsize > 2**32
-            and platform.machine().lower() in ("amd64", "x86_64"))
+            and (sys.platform != "linux" or linux_supported())
+            and (sys.platform != "darwin" or int(platform.mac_ver()[0].split(".")[0]) >= 14))
 
 
 def browser(path=None):
     if path or os.environ.get("NEIN_BROWSER"):
         candidate = Path(path or os.environ["NEIN_BROWSER"]).expanduser()
         return candidate.resolve() if candidate.is_file() else None
+    if sys.platform == "linux":
+        for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"):
+            found = shutil.which(name)
+            if found:
+                return Path(found)
+    if sys.platform == "darwin":
+        for prefix in (Path("/Applications"), Path.home() / "Applications"):
+            for name in ("Google Chrome", "Microsoft Edge", "Chromium"):
+                candidate = prefix / f"{name}.app/Contents/MacOS/{name}"
+                if candidate.is_file() and os.access(candidate, os.X_OK):
+                    return candidate
     for env in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"):
         if os.environ.get(env):
             for rel in ("Microsoft/Edge/Application/msedge.exe", "Google/Chrome/Application/chrome.exe"):
@@ -198,7 +238,7 @@ def node_ok():
 
 
 def diagnose(root, names, executable=None):
-    checks = {"platform": "ready" if supported() else "Use CPython 3.12 x64 on Windows"}
+    checks = {"platform": "ready" if supported() else "Use CPython 3.12 on Windows x64, Linux x64 (glibc 2.28+) or macOS 14+ arm64"}
     if set(names) & set(PYTHON_TOOLS):
         checks["pip"] = "ready" if importlib.util.find_spec("pip") else "Run python -m ensurepip"
     if set(names) & {"archify", "lemo"}:
@@ -251,7 +291,7 @@ def main():
             parser.error("Existing installation not verified. Use a new --runtime.")
         for name in names:
             print(name, install(root, name), flush=True)
-    except (OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile) as exc:
+    except (OSError, ValueError, tarfile.TarError, subprocess.SubprocessError, zipfile.BadZipFile) as exc:
         parser.error(f"{exc}. Run --doctor before retrying.")
     return 0
 

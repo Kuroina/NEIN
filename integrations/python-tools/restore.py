@@ -1,16 +1,18 @@
 """Restore one reviewed Python tool from the recorded wheel hashes."""
 import argparse
 import hashlib
-import json
 from pathlib import Path
 import re
 import subprocess
 import sys
 import urllib.request
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import native
+
 
 def restore(lock, runtime, tool):
-    spec = json.loads((lock / f"{tool}.json").read_bytes())
+    spec = native.resolve(tool, lock / f"{tool}.json")
     if spec["package"] != tool:
         raise ValueError("Runtime lock and requested tool disagree.")
     prefix = runtime / tool
@@ -39,7 +41,7 @@ def restore(lock, runtime, tool):
             path.write_bytes(content)
         paths.append(path)
     subprocess.run([sys.executable, "-I", "-B", "-m", "pip", "--isolated",
-                    "--disable-pip-version-check", "--no-input", "install", "--no-index", "--no-deps",
+                    "--disable-pip-version-check", "--no-input", "install", "--no-index", "--no-deps", "--no-compile",
                     "--only-binary=:all:", "--target", str(target), *map(str, paths)], check=True)
 
 

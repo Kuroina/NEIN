@@ -6,7 +6,7 @@ import re
 import sys
 import zipfile
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 
 ROOT = Path(__file__).resolve().parent
 RULES = [
