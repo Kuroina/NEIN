@@ -8,3 +8,6 @@ Use GitHub private vulnerability reporting if enabled. If it is unavailable, req
 ## Optional adapters
 
 Install only into an empty trusted folder. Never share that folder with other users or put it in Git. The installer checks pinned downloads, but existing local packages are executable code. Restrict input to reviewed files. HTML scenes can execute JavaScript. The browser routing guard is defense in depth, not a sandbox for untrusted projects. Keep private library exports and live query results out of issues and test logs. External requests require explicit CLI commands. Review generated files before sharing.
+
+
+The installer records a local inventory of installed files, excluding downloaded wheels and the Numba cache. It detects drift against that receipt. Anyone who can modify both the files and the receipt can defeat this check. Keep the runtime in a trusted user-owned directory, outside shared or synchronized folders. Legacy folders selected explicitly with --runtime are unverified.

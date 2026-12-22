@@ -14,6 +14,7 @@ import evaluate
 class RoutingTests(unittest.TestCase):
     def test_scopes(self):
         for prompt, expected in [
+            ("Don\u2019t use Zotero", None),
             ("jangan debug. buat jadwal", "nein-personal-organization"),
             ("don’t use Zotero; check packet loss", "nein-network-baseline"),
             ("bukan diagram tapi kuis", "socratic-tutor"),

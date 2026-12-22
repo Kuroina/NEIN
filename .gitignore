@@ -213,3 +213,5 @@
 !/test_routing.py
 
 !/challenge.json
+
+!/test_setup.py

@@ -23,7 +23,32 @@ jobs:
       - run: python -I -B test_release.py
       - run: python -I -B benchmark.py
       - run: python -I -B test_routing.py
+      - run: python -I -B test_setup.py
       - run: python -I -B evaluate.py --check
       - run: python -I -B evaluate.py --challenge --check
       - run: node integrations/anatomy/smoke.mjs
       - run: python -I -B integrations/agent-reach/public_reach.py doctor
+
+  install:
+    name: Fresh Windows setup and repeat install
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - name: Verify isolated installation from a pinned template
+        shell: pwsh
+        run: |
+          $env:NEIN_RUNTIME = Join-Path $env:RUNNER_TEMP "NEIN checks"
+          python -I -B integrations/setup.py guizang
+          if ($LASTEXITCODE) { exit 1 }
+          python -I -B integrations/setup.py guizang --doctor --json
+          if ($LASTEXITCODE) { exit 1 }
+          python -I -B integrations/setup.py guizang
+          if ($LASTEXITCODE) { exit 1 }
+          python -I -B integrate.py guizang-ppt-local --input integrations/examples/deck.json --output check.html
+          if ($LASTEXITCODE -or !(Select-String -Path check.html -SimpleMatch 'A &lt; B')) { exit 1 }

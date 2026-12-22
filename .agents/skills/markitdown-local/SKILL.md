@@ -15,5 +15,5 @@ Related software: [markitdown](https://github.com/microsoft/markitdown/tree/06dd
 See [runtime requirements and example inputs](../../../INTEGRATIONS.md). Run from the checkout root after reviewing data and permissions.
 
 ```powershell
-python -I -B integrate.py markitdown-local --runtime "$rt" --input integrations/examples/source.html
+python -I -B integrate.py markitdown-local --input integrations/examples/source.html
 ```

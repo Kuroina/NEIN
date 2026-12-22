@@ -15,5 +15,5 @@ Related software: [pyzotero](https://github.com/urschrei/pyzotero/tree/77f9d6b7e
 See [runtime requirements and example inputs](../../../INTEGRATIONS.md). Run from the checkout root after reviewing data and permissions.
 
 ```powershell
-python -I -B integrate.py pyzotero-local --runtime "$rt" --doctor
+python -I -B integrate.py pyzotero-local --doctor
 ```

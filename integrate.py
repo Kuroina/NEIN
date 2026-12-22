@@ -10,6 +10,12 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent / "integrations"
+sys.path.insert(0, str(ROOT))
+import setup as runtime
+
+PACKAGES = {"archify-local": "archify", "guizang-ppt-local": "guizang", "lemo-opuscar": "lemo",
+            "librosa-audio-analysis": "librosa", "markitdown-local": "markitdown",
+            "pandoc-local": "pandoc", "pyzotero-local": "pyzotero"}
 TOOLS = ROOT / "python-tools"
 PY = [sys.executable, "-I", "-B", "-X", "utf8"]
 IDS = ("agent-reach", "anatomy", "archify-local", "guizang-ppt-local", "lemo-opuscar",
@@ -57,12 +63,21 @@ def main():
     parser.add_argument("--bibliography", type=Path)
     args = parser.parse_args()
     tool = args.tool
-    if tool not in IDS[:2] and not args.runtime:
-        parser.error("Select the installed runtime with --runtime")
-    rt = args.runtime.resolve(strict=True) if args.runtime else None
+    rt = None
+    if tool in PACKAGES:
+        package = PACKAGES[tool]
+        rt = runtime.runtime_path(args.runtime)
+        status = runtime.state(rt, package)
+        if status == "unmanaged" and args.runtime:
+            print("Warning: explicitly selected legacy runtime has no NEIN integrity receipt.", file=sys.stderr)
+        elif status != "verified":
+            parser.error(f'{package}: {status}. Run python -I -B integrations/setup.py {package} '
+                         f'--doctor --runtime "{rt}"')
+    if tool == "lemo-opuscar":
+        args.browser = runtime.browser(args.browser)
     node = shutil.which("node")
-    if tool in IDS[1:3] + ("lemo-opuscar",) and not node:
-        parser.error("Node is required")
+    if tool in IDS[1:3] + ("lemo-opuscar",) and not runtime.node_ok():
+        parser.error("Node.js 20+ is required")
     if tool in IDS[1:8] and not args.input:
         parser.error("Supply --input")
     source = args.input.resolve(strict=True) if args.input else None

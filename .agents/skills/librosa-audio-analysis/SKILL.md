@@ -15,5 +15,5 @@ Related software: [librosa](https://github.com/librosa/librosa/tree/684ed31e256f
 See [runtime requirements and example inputs](../../../INTEGRATIONS.md). Run from the checkout root after reviewing data and permissions.
 
 ```powershell
-python -I -B integrate.py librosa-audio-analysis --runtime "$rt" --input tone.wav
+python -I -B integrate.py librosa-audio-analysis --input tone.wav
 ```

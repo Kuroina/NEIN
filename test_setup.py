@@ -1,0 +1,119 @@
+"""Offline installation checks. Use only disposable directories and synthetic packages."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "integrations"))
+import setup
+
+
+def fixture(folder, name):
+    target = setup.location(folder, name)
+    setup.write(target / setup.ENTRY[name], b"fixture")
+    setup.write(target / "support.txt", b"content")
+
+
+class SetupTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve() / "clean runtime"
+
+    def test_empty_diagnosis_is_read_only(self):
+        result = subprocess.run([sys.executable, "-I", "-B", setup.__file__, "--json",
+                                 "--runtime", self.root], capture_output=True)
+        self.assertEqual(result.returncode, 1)
+        data = json.loads(result.stdout)
+        self.assertEqual(set(data["packages"].values()), {"missing"})
+        self.assertEqual(len(data["packages"]), 7)
+        self.assertEqual(set(data["remedies"]), set(setup.PACKAGES))
+        self.assertFalse(self.root.exists())
+
+    def test_redirected_target(self):
+        self.root.mkdir()
+        target = self.root / "lemo"
+        try:
+            target.symlink_to(self.root.parent, target_is_directory=True)
+        except OSError:
+            # Windows without symlink privileges still checks the redirect guard.
+            with patch.object(Path, "is_symlink", return_value=True):
+                self.assertEqual(setup.state(self.root, "lemo"), "redirected")
+        else:
+            self.assertEqual(setup.state(self.root, "lemo"), "redirected")
+
+    def test_preflight_preserves_legacy_folder(self):
+        fixture(self.root, "pandoc")
+        result = subprocess.run([sys.executable, "-I", "-B", setup.__file__, "pandoc",
+                                 "--runtime", self.root], capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual((self.root / "pandoc/support.txt").read_bytes(), b"content")
+
+    def test_reuse_and_drift(self):
+        with patch.object(setup, "unpack", side_effect=fixture) as fetch:
+            for name in setup.PACKAGES:
+                with self.subTest(name=name):
+                    self.assertEqual(setup.install(self.root, name), "installed")
+                    self.assertEqual(setup.install(self.root, name), "reused")
+                    folder = setup.location(self.root, name)
+                    (folder / "support.txt").write_bytes(b"changed")
+                    self.assertEqual(setup.state(self.root, name), "changed")
+                    with self.assertRaises(ValueError):
+                        setup.install(self.root, name)
+                    self.assertEqual((folder / "support.txt").read_bytes(), b"changed")
+            self.assertEqual(fetch.call_count, 7)
+
+    def test_failure_is_retryable(self):
+        def interrupt(stage, name):
+            fixture(stage, name)
+            raise OSError("interrupted")
+        with patch.object(setup, "unpack", side_effect=interrupt):
+            with self.assertRaises(OSError):
+                setup.install(self.root, "pandoc")
+        self.assertEqual(list(self.root.iterdir()), [])
+        with patch.object(setup, "unpack", side_effect=fixture):
+            self.assertEqual(setup.install(self.root, "pandoc"), "installed")
+
+    def test_legacy_and_corrupt_receipts(self):
+        fixture(self.root, "archify")
+        folder = self.root / "archify"
+        self.assertEqual(setup.state(self.root, "archify"), "unmanaged")
+        with self.assertRaises(ValueError):
+            setup.install(self.root, "archify")
+        (folder / setup.RECEIPT).write_text("bad")
+        self.assertEqual(setup.state(self.root, "archify"), "unreadable")
+        (folder / setup.RECEIPT).write_text('{"pin":"old"}')
+        self.assertEqual(setup.state(self.root, "archify"), "outdated")
+        (folder / setup.ENTRY["archify"]).unlink()
+        self.assertEqual(setup.state(self.root, "archify"), "incomplete")
+
+    def test_paths_and_browser(self):
+        with patch.dict(os.environ, {"NEIN_RUNTIME": str(self.root), "NEIN_BROWSER": setup.__file__}):
+            self.assertEqual(setup.runtime_path(), self.root)
+            self.assertEqual(setup.runtime_path(self.root.parent), self.root.parent)
+            self.assertEqual(setup.browser(), Path(setup.__file__).resolve())
+            self.assertIsNone(setup.browser(self.root / "absent"))
+        for path in [ROOT, ROOT / "runtime", ROOT.anchor]:
+            self.assertRaises(ValueError, setup.runtime_path, path)
+
+    def test_scoped_prerequisites(self):
+        with patch.object(setup, "node_ok", return_value=False), patch.object(setup, "browser", return_value=None):
+            report = setup.diagnose(self.root, ["lemo"])
+            self.assertNotEqual(report["checks"]["node"], "ready")
+            self.assertNotEqual(report["checks"]["browser"], "ready")
+            self.assertNotIn("node", setup.diagnose(self.root, ["pandoc"])["checks"])
+
+    def test_node_version(self):
+        with patch.object(setup.shutil, "which", return_value="node"):
+            for version, expected in [(b"v18.1.0", False), (b"v20.0.0", True), (b"unknown", False)]:
+                with patch.object(setup.subprocess, "check_output", return_value=version):
+                    self.assertEqual(setup.node_ok(), expected)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -15,5 +15,5 @@ Related software: [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar/tree/
 See [runtime requirements and example inputs](../../../INTEGRATIONS.md). Run from the checkout root after reviewing data and permissions.
 
 ```powershell
-python -I -B integrate.py lemo-opuscar --runtime "$rt" --browser "$edge" --input integrations/lemo-opuscar/examples/balok-sederhana.html --output beam.mp4 --reviewed
+python -I -B integrate.py lemo-opuscar --input integrations/lemo-opuscar/examples/balok-sederhana.html --output beam.mp4 --reviewed
 ```

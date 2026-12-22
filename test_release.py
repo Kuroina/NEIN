@@ -47,6 +47,9 @@ class ReleaseTests(unittest.TestCase):
                 self.assertEqual(sum(x.endswith("SKILL.md") for x in z.namelist()), 36)
             def cli(*args):
                 return subprocess.check_output([sys.executable, "-I", "-B", app, *args], cwd=temp)
+            report = json.loads(cli("--doctor"))
+            self.assertTrue(report["ready"])
+            self.assertEqual(report["guides"], 36)
             self.assertEqual(json.loads(cli("--list")), nein.OWNERS)
             self.assertEqual(cli("--guide", "anatomy").decode(), nein.guide("anatomy"))
             self.assertEqual(json.loads(cli("cek keamanan")), nein.route("cek keamanan"))

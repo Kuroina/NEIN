@@ -15,5 +15,5 @@ Related software: [pandoc](https://github.com/jgm/pandoc/tree/b1cce4404b8c66bebe
 See [runtime requirements and example inputs](../../../INTEGRATIONS.md). Run from the checkout root after reviewing data and permissions.
 
 ```powershell
-python -I -B integrate.py pandoc-local --runtime "$rt" --input README.md --output article.docx
+python -I -B integrate.py pandoc-local --input README.md --output article.docx
 ```

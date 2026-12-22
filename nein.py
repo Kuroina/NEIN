@@ -6,7 +6,7 @@ import re
 import sys
 import zipfile
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 ROOT = Path(__file__).resolve().parent
 RULES = [
@@ -92,7 +92,7 @@ def signals(text):
 
 def split_scope(request):
     positive, negative = [], []
-    for part in BOUNDARY.split(request.replace("â€™", "'")):
+    for part in BOUNDARY.split(request.replace("\u2019", "'")):
         clause = " ".join(part.split())
         marker = EXCLUDE.search(clause)
         if marker:
@@ -170,6 +170,7 @@ def main():
     parser.add_argument("--version", action="version", version="NEIN " + VERSION)
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("request", nargs="?")
+    action.add_argument("--doctor", action="store_true", help="Check Python and embedded skill guides offline")
     action.add_argument("--list", action="store_true", help="List skill IDs and suggested roles")
     action.add_argument("--guide", metavar="ID", help="Print a skill guide as Markdown")
     parser.add_argument("--solo", action="store_true")
@@ -179,7 +180,20 @@ def main():
     if not args.request and (args.solo or args.explain or args.prefer is not None):
         parser.error("Routing options require a request")
     try:
-        if args.list:
+        if args.doctor:
+            invalid = []
+            for name in OWNERS:
+                try:
+                    if f"name: {name}" not in guide(name).splitlines():
+                        invalid.append(name)
+                except (KeyError, OSError, ValueError, zipfile.BadZipFile):
+                    invalid.append(name)
+            ok = sys.version_info >= (3, 10) and not invalid
+            print(json.dumps({"ready": ok, "version": VERSION, "python": sys.version.split()[0],
+                              "scope": "core", "guides": len(OWNERS), "invalid": invalid}))
+            if not ok:
+                sys.exit(1)
+        elif args.list:
             print(json.dumps(OWNERS, indent=2))
         elif args.guide is not None:
             sys.stdout.buffer.write(guide(args.guide).encode("utf8"))

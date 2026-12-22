@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Run the portable CLI with --doctor to verify Python and embedded guides.
+- Diagnose optional Windows dependencies locally, including per-package prerequisites, with human-readable and JSON output.
+- Discover runtime and browser paths automatically. Install one package or all seven and reuse verified installs.
+- Stage each package separately. Preserve legacy and changed folders and report how to recover.
+- Exercise fresh install, repeat install and document generation on Windows CI. Add offline tests for interrupted setup and modified files.
+- Fix negation with typographic apostrophes.
+
 ## 0.2.0
 
 - Recognize common English and Indonesian exclusions before matching skill IDs.

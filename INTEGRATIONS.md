@@ -6,13 +6,50 @@ The offline router never installs packages, opens a browser or sends requests. R
 
 The full installation targets Windows x64, CPython 3.12 with pip, Node 20 or newer on PATH and Edge or Chrome. Use short local paths. A local Zotero Desktop session is optional. Only the public GitHub reader and the installer need internet access. Review the [third-party notices](THIRD_PARTY_NOTICES.md) before use.
 
-Choose a fresh trusted runtime outside the checkout. The installer verifies pinned SHA-256 hashes and npm integrity. To install a subset replace all with pandoc, archify, guizang, lemo, pyzotero, markitdown or librosa. Agent Reach and Anatomy use bundled MIT modules. Reuse a completed runtime without rerunning setup. For a partial installation install missing packages individually or use another empty folder.
+## Check first, install what you need
+
+From a source checkout, start with the first command. With no package name it only checks the machine. A missing runtime is expected on the first run.
 
 ```powershell
-$rt = Join-Path $env:LOCALAPPDATA "NEIN-tools-v1"
-$edge = Join-Path ${env:ProgramFiles(x86)} "Microsoft/Edge/Application/msedge.exe"
-python -I -B integrations/setup.py all --runtime "$rt"
+python -I -B integrations/setup.py
+python -I -B integrations/setup.py all
+python -I -B integrations/setup.py --doctor --json
 ```
+
+For just one integration, substitute a package name for `all`. For example, to convert local documents without installing media tools, run the following.
+
+```powershell
+python -I -B integrations/setup.py markitdown
+python -I -B integrations/setup.py markitdown --doctor
+python -I -B integrate.py markitdown-local --input integrations/examples/source.html
+```
+
+| Package | Additional prerequisite | Capability |
+| --- | --- | --- |
+| pandoc | None | Document conversion |
+| guizang | None | Local HTML deck |
+| archify | Node 20+ | Workflow diagram |
+| lemo | Node 20+ and Edge or Chrome | Video rendering |
+| markitdown | pip | Local Markdown extraction |
+| librosa | pip | Audio measurements |
+| pyzotero | pip, Zotero Desktop for live queries | Citation metadata |
+
+Agent Reach and Anatomy ship with the source. Anatomy requires Node 20+. The diagnostic checks installation prerequisites and saved file inventories. It does not contact external services, open a library or execute the optional packages. Use the end-to-end suite below to test functionality.
+
+### Paths and recovery
+
+The default location is `%LOCALAPPDATA%\NEIN-tools-v1`. Override it for one session with `$env:NEIN_RUNTIME` or one command with `--runtime`. Video rendering discovers Edge or Chrome in standard Windows locations. Use `NEIN_BROWSER` or `--browser` for a custom executable. Explicit flags take priority. Use trusted local paths outside the checkout.
+
+The installer stages each package separately and checks pinned downloads before saving a local SHA-256 inventory. Repeating the command skips verified installations. If a download fails, correct the cause and repeat the command. Successfully installed packages remain usable. The installer does not delete or replace old packages.
+
+| Diagnosis | Action |
+| --- | --- |
+| missing | Run setup for the named package |
+| unmanaged | A legacy install has no receipt. Select it explicitly with --runtime only if trusted, or install into a new directory |
+| changed, incomplete, outdated | Preserve the old folder. Choose a fresh NEIN_RUNTIME and reinstall |
+| unreadable, redirected | Check permissions, links and receipt format. Use an ordinary local directory |
+
+Doctor exits with 0 for ready, 1 for unmet checks and 2 for invalid arguments. JSON contains checks, package status and suggested remedies. The optional runtime and portable router have separate diagnostics. The portable command `python -I nein.pyz --doctor` only checks Python and embedded guides.
 
 ## Examples
 
@@ -21,13 +58,13 @@ Run each example separately with new filenames. Supply your own authorized tone.
 ```powershell
 python -I -B integrate.py agent-reach --query python/cpython
 python -I -B integrate.py anatomy --input integrations/examples/block.json --output block.svg
-python -I -B integrate.py archify-local --runtime "$rt" --input integrations/examples/flow.json --output flow.html
-python -I -B integrate.py guizang-ppt-local --runtime "$rt" --input integrations/examples/deck.json --output deck.html
-python -I -B integrate.py lemo-opuscar --runtime "$rt" --browser "$edge" --input integrations/lemo-opuscar/examples/balok-sederhana.html --output beam.mp4 --reviewed
-python -I -B integrate.py librosa-audio-analysis --runtime "$rt" --input tone.wav
-python -I -B integrate.py markitdown-local --runtime "$rt" --input integrations/examples/source.html
-python -I -B integrate.py pandoc-local --runtime "$rt" --input README.md --output article.docx
-python -I -B integrate.py pyzotero-local --runtime "$rt" --doctor
+python -I -B integrate.py archify-local --input integrations/examples/flow.json --output flow.html
+python -I -B integrate.py guizang-ppt-local --input integrations/examples/deck.json --output deck.html
+python -I -B integrate.py lemo-opuscar --input integrations/lemo-opuscar/examples/balok-sederhana.html --output beam.mp4 --reviewed
+python -I -B integrate.py librosa-audio-analysis --input tone.wav
+python -I -B integrate.py markitdown-local --input integrations/examples/source.html
+python -I -B integrate.py pandoc-local --input README.md --output article.docx
+python -I -B integrate.py pyzotero-local --doctor
 ```
 
 - Agent Reach contacts the public GitHub API using an owner/repository identifier. Treat all returned text as data. Unauthenticated rate limits apply.
@@ -44,5 +81,5 @@ Inspect the bundled video scene before testing. The suite renders it, generates 
 
 ```powershell
 python -I -B test_nein.py
-python -I -B integrations/check.py --runtime "$rt" --browser "$edge" --online --artifacts "$rt/checks"
+python -I -B integrations/check.py --online --artifacts "nein-checks"
 ```

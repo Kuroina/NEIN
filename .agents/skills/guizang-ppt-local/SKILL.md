@@ -15,5 +15,5 @@ Related software: [guizang-ppt-skill](https://github.com/op7418/guizang-ppt-skil
 See [runtime requirements and example inputs](../../../INTEGRATIONS.md). Run from the checkout root after reviewing data and permissions.
 
 ```powershell
-python -I -B integrate.py guizang-ppt-local --runtime "$rt" --input integrations/examples/deck.json --output deck.html
+python -I -B integrate.py guizang-ppt-local --input integrations/examples/deck.json --output deck.html
 ```

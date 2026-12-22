@@ -12,6 +12,8 @@ from xml.etree import ElementTree
 
 
 BASE = Path(__file__).resolve().parent
+sys.path.insert(0, str(BASE))
+import setup as runtime
 EX = BASE / "examples"
 
 
@@ -88,14 +90,16 @@ def run(work, args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--runtime", type=Path, required=True)
-    parser.add_argument("--browser", type=Path, required=True)
+    parser.add_argument("--runtime", type=Path)
+    parser.add_argument("--browser", type=Path)
     parser.add_argument("--online", action="store_true")
     parser.add_argument("--test-library", action="store_true")
     parser.add_argument("--artifacts", type=Path)
     args = parser.parse_args()
-    args.runtime = args.runtime.resolve(strict=True)
-    args.browser = args.browser.resolve(strict=True)
+    args.runtime = runtime.runtime_path(args.runtime)
+    args.browser = runtime.browser(args.browser)
+    if not args.browser:
+        parser.error("Specify --browser or set NEIN_BROWSER")
     if args.artifacts:
         args.artifacts.mkdir()
         run(args.artifacts.resolve(), args)

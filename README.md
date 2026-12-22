@@ -6,7 +6,7 @@
 
 **Choose a workflow for an AI assistant from an English or Indonesian request.** NEIN ranks matching skill guides locally, explains its choice, and leaves execution to the host. The router needs only Python. It makes no network calls and requires no API key.
 
-[Download](https://github.com/Kuroina/NEIN/releases/latest) Â· [36 skills](SKILLS.md) Â· [9 integrations](INTEGRATIONS.md) Â· [Architecture](ARCHITECTURE.md) Â· [Roadmap](ROADMAP.md) Â· [Changelog](CHANGELOG.md)
+[Download](https://github.com/Kuroina/NEIN/releases/latest) · [36 skills](SKILLS.md) · [9 integrations](INTEGRATIONS.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 ## Quick start
 
@@ -16,6 +16,7 @@ Download **nein.pyz** from [Releases](https://github.com/Kuroina/NEIN/releases/l
 python -I nein.pyz "security review of Zotero" --explain
 python -I nein.pyz --guide nein-defensive-code-review
 python -I nein.pyz --list
+python -I nein.pyz --doctor
 ```
 
 The first command returns the following decision.
@@ -83,6 +84,14 @@ The first example separates notes with source locators from claims that still ne
 | Draw a block, map a workflow, or prepare slides | Anatomy, Archify, Guizang | SVG or HTML |
 | Analyze audio or render a reviewed scene | Librosa, Lemo-Opuscar | Audio measurements or MP4 |
 
+From a source checkout on **Windows x64 with Python 3.12**, check prerequisites, then install one package or all seven. A diagnostic requires no downloads. Existing verified packages are reused.
+
+```powershell
+python -I -B integrations/setup.py --doctor
+python -I -B integrations/setup.py all
+python -I -B integrate.py markitdown-local --input integrations/examples/source.html
+```
+
 The [Windows setup guide](INTEGRATIONS.md) covers installation, data access, examples, and end-to-end checks. The full suite has been tested on Windows x64 with Python 3.12, Node.js, Edge, and a separate Zotero Desktop test profile. Other platforms have not been verified for the full suite.
 
 ## Routing benchmark
@@ -98,6 +107,7 @@ python -I -B test_nein.py
 python -I -B test_release.py
 python -I -B benchmark.py
 python -I -B test_routing.py
+python -I -B test_setup.py
 python -I -B evaluate.py --check
 python -I -B evaluate.py --challenge --check
 node integrations/anatomy/smoke.mjs

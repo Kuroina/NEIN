@@ -15,5 +15,5 @@ Related software: [archify](https://github.com/tt-a1i/archify/tree/0533457447cf4
 See [runtime requirements and example inputs](../../../INTEGRATIONS.md). Run from the checkout root after reviewing data and permissions.
 
 ```powershell
-python -I -B integrate.py archify-local --runtime "$rt" --input integrations/examples/flow.json --output flow.html
+python -I -B integrate.py archify-local --input integrations/examples/flow.json --output flow.html
 ```
