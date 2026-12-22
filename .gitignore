@@ -211,3 +211,5 @@
 !/routing_cases.json
 !/EVALUATION.md
 !/test_routing.py
+
+!/challenge.json

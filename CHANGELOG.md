@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Recognize common English and Indonesian exclusions before matching skill IDs.
+- Ask for clarification through a null skill and an optional explanation when alternative skills compete. A matching preference can resolve the choice.
+- **Behavior change** — equal phrase lengths now favor earlier mentions over catalog order after applying preferences. A null skill can indicate ambiguity or exclusion as well as no match.
+- Publish [two evaluation sets](EVALUATION.md) with an error breakdown against 0.1.0 and CI regression checks.
+
 ## 0.1.0
 
 First tagged release of the English and Indonesian workflow router.

@@ -3,15 +3,17 @@
 ```mermaid
 flowchart LR
     A[User request] --> B[Validate and normalize]
-    B --> C{Explicit skill ID?}
-    C -->|Yes| D[Select first ID]
-    C -->|No| E[Rank phrase matches]
-    E --> F[Guide or no match]
-    D --> F
-    F --> G[Host reviews suggestion]
+    B --> C[Separate exclusions]
+    C --> D{Distinct options?}
+    D -->|Yes| E[Compare, honor preference or clarify]
+    D -->|No| F[Explicit ID or ranked phrases]
+    E --> G[Host reviews decision]
+    F --> G
 ```
 
-The host passes one user request to `route()`. NEIN rejects non-user sources and inputs outside 1–4000 characters. It collapses whitespace, recognizes explicit IDs and ranks other matches by words in the longest matched phrase per skill. Equal scores use an optional preferred skill, then catalog order. No preference is saved. The JSON explanation omits raw prompt text. Solo mode retains the suggested owner and returns direct mode.
+The host passes a bounded user request of 1–4000 characters. Local English and Indonesian rules recognize exclusion markers, clause boundaries and alternatives. Negated IDs are removed before matching. An explicit comparison request selects the comparison guide for recognized alternatives. Otherwise a preference can resolve offered alternatives. Without one the router abstains. A generic curiosity match yields to a more specific domain.
+
+A single affirmative ID overrides phrase ranking. Longer phrases win, followed by a matching preference and then earlier position. Rule order resolves identical spans. The default API retains four fields. With --explain the host can inspect options, excluded IDs and scores without echoing prompt text. A null decision never authorizes execution. These rules do not parse arbitrary grammar or reliably infer the purpose of a multi-step request.
 
 The same Python entry point reads guides from the checkout or the portable ZIP application. The builder includes the router, 36 Markdown guides, citation metadata and license notices. Relative references to helper scripts require the source checkout. The router never starts a subprocess or contacts a model.
 

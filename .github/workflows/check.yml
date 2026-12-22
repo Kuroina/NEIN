@@ -22,5 +22,8 @@ jobs:
       - run: python -I -B test_nein.py
       - run: python -I -B test_release.py
       - run: python -I -B benchmark.py
+      - run: python -I -B test_routing.py
+      - run: python -I -B evaluate.py --check
+      - run: python -I -B evaluate.py --challenge --check
       - run: node integrations/anatomy/smoke.mjs
       - run: python -I -B integrations/agent-reach/public_reach.py doctor

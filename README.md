@@ -6,7 +6,7 @@
 
 **Choose a workflow for an AI assistant from an English or Indonesian request.** NEIN ranks matching skill guides locally, explains its choice, and leaves execution to the host. The router needs only Python. It makes no network calls and requires no API key.
 
-[Download](https://github.com/Kuroina/NEIN/releases/latest) · [36 skills](SKILLS.md) · [9 integrations](INTEGRATIONS.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+[Download](https://github.com/Kuroina/NEIN/releases/latest) Â· [36 skills](SKILLS.md) Â· [9 integrations](INTEGRATIONS.md) Â· [Architecture](ARCHITECTURE.md) Â· [Roadmap](ROADMAP.md) Â· [Changelog](CHANGELOG.md)
 
 ## Quick start
 
@@ -51,7 +51,17 @@ python -I -B nein.py "debug Zotero" --prefer nein-software-delivery --explain
 | `reproduce a bug` | [Bug diagnosis](.agents/skills/diagnosing-bugs/SKILL.md) | Forge |
 | `diagram workflow` | [Workflow diagrams](.agents/skills/archify-local/SKILL.md) | Muse |
 
-An explicit skill ID takes priority. For equally long phrase matches, `--prefer` breaks ties for this request only. Use `--solo` for direct handling. Unmatched requests return a null skill. Review ambiguous matches before acting.
+## Handling uncertainty
+
+```sh
+python -I nein.pyz "Zotero atau Pandoc?" --explain
+python -I nein.pyz "Zotero atau Pandoc?" --prefer pandoc-local --explain
+python -I nein.pyz "Jangan pakai Pandoc, cek keamanan saja" --explain
+```
+
+The first request returns a null skill and `reason: clarify`. The second picks the offered preference. The third excludes Pandoc and selects the security guide. Ask the user to choose when the reason is `clarify`.
+
+An explicit skill ID in an affirmative instruction takes priority over phrases. Among equally specific phrases, the preferred skill wins, then the earliest mention. Preferences apply to one request. Use `--solo` for direct handling. The router stores no history and does not train on requests.
 
 ## Offline examples
 
@@ -77,7 +87,7 @@ The [Windows setup guide](INTEGRATIONS.md) covers installation, data access, exa
 
 ## Routing benchmark
 
-Run `python -I -B benchmark.py` to check [48 synthetic requests](benchmark.py) covering all 36 guides, overlapping intents, an explicit override and unmatched prompts. Version 0.1.0 matches 48/48 expected selections. The previous first-match router ([4260e70](https://github.com/Kuroina/NEIN/commit/4260e70ec48eb1943a3cdc4ce1c07a9f32e63794)) matched 40/48. These cases informed the rules and measure regression coverage only. Keyword matching can miss negation and unfamiliar phrasing.
+On 30 synthetic challenge requests, NEIN 0.2.0 made **27 correct decisions** compared with 16 in 0.1.0. Incorrect suggestions fell from 13 to 1, while missed requests rose from 1 to 2. See the [evaluation, remaining errors and reproduction steps](EVALUATION.md). The suite also includes 48 original regressions and 60 development cases.
 
 ## Development and verification
 
@@ -87,6 +97,9 @@ Run the same offline checks used by [CI](.github/workflows/check.yml). CI target
 python -I -B test_nein.py
 python -I -B test_release.py
 python -I -B benchmark.py
+python -I -B test_routing.py
+python -I -B evaluate.py --check
+python -I -B evaluate.py --challenge --check
 node integrations/anatomy/smoke.mjs
 python -I -B integrations/agent-reach/public_reach.py doctor
 ```

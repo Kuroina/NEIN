@@ -1,0 +1,132 @@
+{
+  "exclusions": [
+    [
+      "Skip Pandoc, use MarkItDown for this file",
+      "markitdown-local"
+    ],
+    [
+      "Bukan magang; aku mau latihan bahasa Inggris",
+      "nein-english-conversation"
+    ],
+    [
+      "No diagram required. Check the DOI.",
+      "publication-writing-intelligence"
+    ],
+    [
+      "Don't run a security review or debug anything",
+      null
+    ],
+    [
+      "Tolong jangan analisis frekuensi audio",
+      null
+    ],
+    [
+      "Avoid video and give me a quiz",
+      "socratic-tutor"
+    ]
+  ],
+  "choices": [
+    [
+      "Which one: diagram workflow or audit engineering?",
+      null
+    ],
+    [
+      "Pilih antara Zotero dan konversi Word",
+      null
+    ],
+    [
+      "Debug atau kuis dulu?",
+      null
+    ],
+    [
+      "Should I use Pandoc versus MarkItDown?",
+      null
+    ],
+    [
+      "Anatomy or agent-reach for this?",
+      null
+    ],
+    [
+      "Bandingkan opsi Zotero atau Pandoc",
+      "nein-compare-and-summarize"
+    ]
+  ],
+  "context": [
+    [
+      "Debug the latency calculation",
+      "nein-software-delivery"
+    ],
+    [
+      "Kenapa jitter tinggi saat rapat?",
+      "nein-network-baseline"
+    ],
+    [
+      "Need a security review for an interview tool",
+      "nein-defensive-code-review"
+    ],
+    [
+      "What is the root cause of this bug?",
+      "diagnosing-bugs"
+    ],
+    [
+      "Diagram workflow untuk tool sitasi",
+      "archify-local"
+    ],
+    [
+      "Buat jadwal untuk latihan english",
+      "nein-personal-organization"
+    ]
+  ],
+  "positive": [
+    [
+      "My video does not play",
+      "nein-design-and-motion"
+    ],
+    [
+      "Jangan lupa cek keamanan sebelum merge",
+      "nein-defensive-code-review"
+    ],
+    [
+      "I cannot use Zotero on this computer",
+      "pyzotero-local"
+    ],
+    [
+      "Not just a diagram workflow",
+      "archify-local"
+    ],
+    [
+      "Ajarin aku soal reaksi tumpuan",
+      "nein-civil-engineering"
+    ],
+    [
+      "Please convert these references to Markdown",
+      "markitdown-local"
+    ]
+  ],
+  "fallback": [
+    [
+      "Silakan lanjutkan seperti kemarin",
+      null
+    ],
+    [
+      "Read my last note",
+      null
+    ],
+    [
+      "I need a break",
+      null
+    ],
+    [
+      "I have no interview planned",
+      null
+    ],
+    [
+      "No more internship searches",
+      null
+    ],
+    [
+      "Kami sedang berdiskusi",
+      null
+    ]
+  ]
+}

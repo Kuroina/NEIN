@@ -36,10 +36,15 @@ def evaluate(cases):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--challenge", action="store_true", help="Score the post-freeze set")
     args = parser.parse_args()
-    report = evaluate(json.loads((ROOT / "routing_cases.json").read_bytes()))
+    filename = "challenge.json" if args.challenge else "routing_cases.json"
+    report = evaluate(json.loads((ROOT / filename).read_bytes()))
     print(json.dumps(report, indent=2))
     if args.check:
         t = report["total"]
-        if sum(t.values()) != 60 or t["correct"] < 50 or t["wrong"] + t["false_route"] > 6 or t["missed"] > 5:
+        if args.challenge:
+            if sum(t.values()) != 30 or t["correct"] < 27 or t["wrong"] + t["false_route"] > 1 or t["missed"] > 2:
+                sys.exit("Challenge threshold failed")
+        elif sum(t.values()) != 60 or t["correct"] < 60:
             sys.exit("Routing evaluation failed")

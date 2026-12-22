@@ -1,0 +1,36 @@
+# Routing evaluation · 0.2.0
+
+The question is whether the router picks the intended skill or correctly withholds a suggestion. No model, personal prompts, network calls or runtime integrations are involved.
+
+| Set | Version | Exact decisions | Wrong skill | Unwanted route | Missed request |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Development | 0.1.0 | 33/60 | 7 | 15 | 5 |
+| Development | 0.2.0 | 60/60 | 0 | 0 | 0 |
+| Challenge | 0.1.0 | 16/30 | 4 | 9 | 1 |
+| Challenge | 0.2.0 | 27/30 | 1 | 0 | 2 |
+
+A wrong skill selects the wrong non-null ID. An unwanted route assigns an ID where the label calls for no selection. A missed request returns null for a labeled skill. Exact decisions include correct nulls. The challenge reduced incorrect suggestions from 13 to 1 while missing one additional request.
+
+## Reproduce
+
+Run these commands from the source root with Python 3.10+.
+
+```sh
+python -I -B benchmark.py
+python -I -B evaluate.py --check
+python -I -B evaluate.py --challenge --check
+```
+
+The [48 original regressions](benchmark.py) remain separate. The [60 development cases](routing_cases.json) were committed in [ad5eb95](https://github.com/Kuroina/NEIN/commit/ad5eb95) before the routing changes and used to refine them. The [30 challenge cases](challenge.json) were written after freezing the [router](https://github.com/Kuroina/NEIN/commit/9584cda). No rules were changed after seeing challenge results. These small synthetic sets share an author and vocabulary with the implementation. They do not establish real-world accuracy or assistant quality.
+
+To repeat the baseline, extract the [v0.1.0 source](https://github.com/Kuroina/NEIN/archive/refs/tags/v0.1.0.zip) into a separate folder. Copy evaluate.py, routing_cases.json and challenge.json from this version into that folder. Run both evaluation commands there without --check. Labels are identical for both versions. CI enforces the 0.2.0 development score and challenge error ceilings.
+
+## Remaining challenge errors
+
+| Case | Behavior | Intended result |
+| --- | --- | --- |
+| exclusions 6 | Exclusion continues into a request for a quiz | Suggest the tutor |
+| context 6 | English practice outranks scheduling | Plan the session |
+| positive 6 | Generic Markdown conversion has no matching trigger | Suggest MarkItDown |
+
+The evaluator reports one-based case numbers within each group. Please contribute synthetic counterexamples with the expected skill or a reason to abstain. Future changes should use a fresh challenge set.
