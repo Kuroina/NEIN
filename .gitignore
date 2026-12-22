@@ -206,3 +206,8 @@
 !/CHANGELOG.md
 !/ROADMAP.md
 !/test_release.py
+
+!/evaluate.py
+!/routing_cases.json
+!/EVALUATION.md
+!/test_routing.py

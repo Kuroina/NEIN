@@ -1,0 +1,252 @@
+{
+  "negation": [
+    [
+      "Don't render video, just review security",
+      "nein-defensive-code-review"
+    ],
+    [
+      "No Zotero please",
+      null
+    ],
+    [
+      "Jangan pakai Pandoc. Cek keamanan saja",
+      "nein-defensive-code-review"
+    ],
+    [
+      "Please skip the security review and debug this",
+      "nein-software-delivery"
+    ],
+    [
+      "Bukan audit engineering, tapi latihan English",
+      "nein-english-conversation"
+    ],
+    [
+      "Don't use anatomy, use archify-local",
+      "archify-local"
+    ],
+    [
+      "Hindari animasi dan video",
+      null
+    ],
+    [
+      "Compare options without Zotero",
+      "nein-compare-and-summarize"
+    ],
+    [
+      "I don't need a diagram, I need a citation",
+      "publication-writing-intelligence"
+    ],
+    [
+      "Tanpa diagram workflow, buat jadwal",
+      "nein-personal-organization"
+    ],
+    [
+      "No need for a guitar tone",
+      null
+    ],
+    [
+      "Jangan render video atau buat diagram",
+      null
+    ]
+  ],
+  "choices": [
+    [
+      "Zotero or Pandoc?",
+      null
+    ],
+    [
+      "Diagram workflow atau security review?",
+      null
+    ],
+    [
+      "Should we use anatomy or archify-local?",
+      null
+    ],
+    [
+      "Kuis atau latihan English?",
+      null
+    ],
+    [
+      "Either debug or review security",
+      null
+    ],
+    [
+      "Pilih antara sitasi dan jadwal",
+      null
+    ],
+    [
+      "diagram workflow vs render video",
+      null
+    ],
+    [
+      "Audio analysis or security review?",
+      null
+    ],
+    [
+      "Zotero / Pandoc",
+      null
+    ],
+    [
+      "Kuis atau magang",
+      null
+    ],
+    [
+      "Audit engineering atau cek keamanan",
+      null
+    ],
+    [
+      "Compare options: Zotero or Pandoc",
+      "nein-compare-and-summarize"
+    ]
+  ],
+  "context": [
+    [
+      "Debug Zotero sync",
+      "nein-software-delivery"
+    ],
+    [
+      "Jelaskan kenapa latency naik",
+      "nein-network-baseline"
+    ],
+    [
+      "Review security for a Pandoc plugin",
+      "nein-defensive-code-review"
+    ],
+    [
+      "Buat diagram workflow proses magang",
+      "archify-local"
+    ],
+    [
+      "Reproduce a bug in Zotero",
+      "diagnosing-bugs"
+    ],
+    [
+      "Find the root cause of packet loss",
+      "diagnosing-bugs"
+    ],
+    [
+      "Audit keamanan video player",
+      "nein-defensive-code-review"
+    ],
+    [
+      "Bantu debug skrip Pandoc",
+      "nein-software-delivery"
+    ],
+    [
+      "Plan a security review for our network",
+      "nein-defensive-code-review"
+    ],
+    [
+      "Cek reaksi tumpuan untuk tugas kuliah",
+      "nein-civil-engineering"
+    ],
+    [
+      "Ukur audio untuk video ini",
+      "librosa-audio-analysis"
+    ],
+    [
+      "Practice English before an interview",
+      "nein-english-conversation"
+    ]
+  ],
+  "controls": [
+    [
+      "Why is the sky blue?",
+      "nein-everyday-curiosity"
+    ],
+    [
+      "Ini bukan cuma soal Zotero",
+      "pyzotero-local"
+    ],
+    [
+      "No more than two slides for my Swiss deck",
+      "guizang-ppt-local"
+    ],
+    [
+      "Don't forget to run pytest",
+      "nein-software-delivery"
+    ],
+    [
+      "Latency is not stable",
+      "nein-network-baseline"
+    ],
+    [
+      "Tidak bisa debug modul ini",
+      "nein-software-delivery"
+    ],
+    [
+      "Zotero tidak berfungsi",
+      "pyzotero-local"
+    ],
+    [
+      "Explain a failed unit test",
+      "diagnosing-bugs"
+    ],
+    [
+      "Check the beam reactions",
+      "nein-civil-engineering"
+    ],
+    [
+      "Cari referensi untuk daftar pustaka",
+      "publication-writing-intelligence"
+    ],
+    [
+      "Bantu saya belajar bahasa Inggris",
+      "nein-english-conversation"
+    ],
+    [
+      "Write an architecture decision record",
+      "documentation-and-adrs"
+    ]
+  ],
+  "fallback": [
+    [
+      "Good afternoon",
+      null
+    ],
+    [
+      "Rapat ditunda besok",
+      null
+    ],
+    [
+      "We are debuggingly late",
+      null
+    ],
+    [
+      "The jitterbug dance",
+      null
+    ],
+    [
+      "Please read this",
+      null
+    ],
+    [
+      "Just a quick question",
+      null
+    ],
+    [
+      "Oke siap",
+      null
+    ],
+    [
+      "Thanks for your help",
+      null
+    ],
+    [
+      "12345",
+      null
+    ],
+    [
+      "Tolong lanjut",
+      null
+    ],
+    [
+      "We interviewed them",
+      null
+    ],
+    [
+      "What time is it?",
+      null
+    ]
+  ]
+}
