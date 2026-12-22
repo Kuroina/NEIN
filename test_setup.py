@@ -94,10 +94,15 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(setup.state(self.root, "archify"), "incomplete")
 
     def test_paths_and_browser(self):
-        with patch.dict(os.environ, {"NEIN_RUNTIME": str(self.root), "NEIN_BROWSER": setup.__file__}):
+        browser = self.root.parent / "test browser"
+        browser.write_bytes(b"fixture")
+        browser.chmod(0o755)
+        with patch.dict(os.environ, {"NEIN_RUNTIME": str(self.root), "NEIN_BROWSER": str(browser)}):
             self.assertEqual(setup.runtime_path(), self.root)
             self.assertEqual(setup.runtime_path(self.root.parent), self.root.parent)
-            self.assertEqual(setup.browser(), Path(setup.__file__).resolve())
+            self.assertEqual(setup.browser(), browser)
+            with patch.object(os, "access", return_value=False):
+                self.assertIsNone(setup.browser())
             self.assertIsNone(setup.browser(self.root / "absent"))
         for path in [ROOT, ROOT / "runtime", ROOT.anchor]:
             self.assertRaises(ValueError, setup.runtime_path, path)
@@ -108,6 +113,19 @@ class SetupTests(unittest.TestCase):
             self.assertNotEqual(report["checks"]["node"], "ready")
             self.assertNotEqual(report["checks"]["browser"], "ready")
             self.assertNotIn("node", setup.diagnose(self.root, ["pandoc"])["checks"])
+
+    def test_glibc_floor(self):
+        for family, version, expected in [("glibc", "2.28", True), ("glibc", "2.27", False),
+                                          ("musl", "1.2", False), ("", "", False)]:
+            with patch.object(setup.platform, "libc_ver", return_value=(family, version)):
+                self.assertEqual(setup.linux_supported(), expected)
+
+    def test_executable_permissions(self):
+        with patch.object(setup, "unpack", side_effect=fixture):
+            setup.install(self.root, "pandoc")
+        with patch.object(os, "access", return_value=False):
+            self.assertEqual(setup.state(self.root, "pandoc"), "not-executable")
+            self.assertRaises(ValueError, setup.install, self.root, "pandoc")
 
     def test_native_variants(self):
         native = setup.native

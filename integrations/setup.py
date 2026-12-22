@@ -205,7 +205,7 @@ def supported():
 def browser(path=None):
     if path or os.environ.get("NEIN_BROWSER"):
         candidate = Path(path or os.environ["NEIN_BROWSER"]).expanduser()
-        return candidate.resolve() if candidate.is_file() else None
+        return candidate.resolve() if candidate.is_file() and os.access(candidate, os.X_OK) else None
     if sys.platform == "linux":
         for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"):
             found = shutil.which(name)

@@ -49,6 +49,7 @@ The installer stages each package separately and checks pinned downloads before 
 | missing | Run setup for the named package |
 | unmanaged | A legacy install has no receipt. Select it explicitly with --runtime only if trusted, or install into a new directory |
 | changed, incomplete, outdated | Preserve the old folder. Choose a fresh NEIN_RUNTIME and reinstall |
+| not-executable | Check execute permissions and mount restrictions for the selected runtime |
 | unreadable, redirected | Check permissions, links and receipt format. Use an ordinary local directory |
 
 Doctor exits with 0 for ready, 1 for unmet checks and 2 for invalid arguments. JSON contains checks, package status and suggested remedies. The optional runtime and portable router have separate diagnostics. The portable command `python -I nein.pyz --doctor` only checks Python and embedded guides.
@@ -79,7 +80,7 @@ python -I -B integrate.py pyzotero-local --doctor
 
 ## CI coverage
 
-[Workflow summaries](https://github.com/Kuroina/NEIN/actions/workflows/check.yml) report each check on Windows x64, Ubuntu 24.04 x64 and macOS 15 arm64. Each runner installs into an empty directory with a space in its name, executes the suite, verifies the file inventory and repeats setup. Native downloads use [Linux](integrations/python-tools/locks/linux-x64.json) and [macOS](integrations/python-tools/locks/macos-arm64.json) hashes alongside the original Windows locks. Universal Python wheels are shared.
+[Workflow summaries](https://github.com/Kuroina/NEIN/actions/workflows/check.yml) report each check on Windows x64, Ubuntu 24.04 x64 and macOS 26 arm64. Each runner installs into an empty directory with a space in its name, executes the suite, verifies the file inventory and repeats setup. Native downloads use [Linux](integrations/python-tools/locks/linux-x64.json) and [macOS](integrations/python-tools/locks/macos-arm64.json) hashes alongside the original Windows locks. Universal Python wheels are shared.
 
 | Integration | Required output on each runner |
 | --- | --- |
