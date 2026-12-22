@@ -81,7 +81,7 @@ Run `python -I -B benchmark.py` to check [48 synthetic requests](benchmark.py) c
 
 ## Development and verification
 
-Run the same offline checks used by [CI](.github/workflows/check.yml). The projection test requires Node.js.
+Run the same offline checks used by [CI](.github/workflows/check.yml). CI targets Linux, Windows and macOS 15 (Intel) with Python 3.10 and 3.14. Apple Silicon remains unverified. The projection test requires Node.js.
 
 ```sh
 python -I -B test_nein.py
