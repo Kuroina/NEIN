@@ -130,6 +130,9 @@ class StudioTests(unittest.TestCase):
         self.assertNotIn("<script>", html)
         self.assertIn(nein.VERSION, html)
         self.assertIn("27/30", html)
+        self.assertIn("30/30", html)
+        self.assertIn("24/24", html)
+        self.assertIn("13/24", html)
 
 
 if __name__ == "__main__":
