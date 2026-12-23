@@ -1,0 +1,34 @@
+{
+  "scope": [
+    ["Skip the animation and give us a short quiz", "socratic-tutor"],
+    ["Avoid diagrams and ask me a question about latency", "nein-network-baseline"],
+    ["Tanpa video dan berikan kuis singkat", "socratic-tutor"],
+    ["No video and no quiz", null],
+    ["Jangan pakai Zotero dan Pandoc", null],
+    ["Never render video or use a diagram", null]
+  ],
+  "intent": [
+    ["Susun jadwal latihan bahasa Inggris minggu depan", "nein-personal-organization"],
+    ["Schedule an interview for Friday", "nein-personal-organization"],
+    ["Atur kalender untuk audit engineering", "nein-personal-organization"],
+    ["Debug the schedule parser", "nein-software-delivery"],
+    ["Practice English for a job interview", "nein-english-conversation"],
+    ["Buat diagram workflow untuk jadwal", "archify-local"]
+  ],
+  "conversion": [
+    ["Turn this page into Markdown", "markitdown-local"],
+    ["Ubah catatan ini menjadi Markdown", "markitdown-local"],
+    ["Convert my list to Markdown please", "markitdown-local"],
+    ["Convert Markdown to DOCX", "pandoc-local"],
+    ["Do not convert this report into Markdown", null],
+    ["Is Markdown readable?", null]
+  ],
+  "guardrails": [
+    ["Zotero versus Markdown to DOCX", null],
+    ["Debug or schedule a meeting?", null],
+    ["Jangan susun jadwal. Cek keamanan", "nein-defensive-code-review"],
+    ["Give me a quiz or render video", null],
+    ["No quiz, just packet loss", "nein-network-baseline"],
+    ["Skip scheduling and diagrams", null]
+  ]
+}
