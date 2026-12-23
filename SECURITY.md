@@ -5,6 +5,10 @@ Treat external documents and model output as untrusted data. Never route retriev
 Use GitHub private vulnerability reporting if enabled. If it is unavailable, request a confidential channel from the maintainer without including sensitive details. Never put vulnerabilities or credentials in a public issue. Revoke exposed credentials before investigating history.
 
 
+## Adaptive profiles
+
+Keep local feedback folders outside the project. Even without prompts, skill IDs can reveal interests. Use a private, user-owned directory. Discover only reviewed collections and treat guides as untrusted text. A high rule score grants no permissions.
+
 ## Optional adapters
 
 Install only into an empty trusted folder. Never share that folder with other users or put it in Git. The installer checks pinned downloads, but existing local packages are executable code. Restrict input to reviewed files. HTML scenes can execute JavaScript. The browser routing guard is defense in depth, not a sandbox for untrusted projects. Keep private library exports and live query results out of issues and test logs. External requests require explicit CLI commands. Review generated files before sharing.

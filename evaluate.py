@@ -13,16 +13,20 @@ def evaluate(cases):
     results = {}
     errors = []
     seen = set()
+    bands = {band: {"correct": 0, "total": 0} for band in ("high", "medium", "low", "abstain")}
     for group, rows in cases.items():
         counts = dict(correct=0, wrong=0, missed=0, false_route=0)
         for index, (prompt, expected) in enumerate(rows, 1):
             if prompt.casefold() in seen or (expected is not None and expected not in nein.OWNERS):
                 raise ValueError("Duplicate prompt or unknown expected skill")
             seen.add(prompt.casefold())
-            response = nein.route(prompt)
+            response = nein.route(prompt, explain=True)
             if response["executed"] is not False:
                 raise RuntimeError("Unexpected execution")
             actual = response["skill"]
+            bucket = bands[response["confidence"]["band"]]
+            bucket["total"] += 1
+            bucket["correct"] += int(actual == expected)
             issue = ("correct" if actual == expected else "missed" if actual is None else
                      "false_route" if expected is None else "wrong")
             counts[issue] += 1
@@ -30,21 +34,21 @@ def evaluate(cases):
                 errors.append([group, index, expected, actual])
         results[group] = counts
     total = {k: sum(group[k] for group in results.values()) for k in counts}
-    return {"version": nein.VERSION, "total": total, "groups": results, "errors": errors}
+    return {"version": nein.VERSION, "total": total, "groups": results, "errors": errors, "bands": bands}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--challenge", action="store_true", help="Score the post-freeze set")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--transfer", action="store_true", help="Score additional bilingual requests")
+    selection.add_argument("--challenge", action="store_true", help="Score the post-freeze set")
     args = parser.parse_args()
-    filename = "challenge.json" if args.challenge else "routing_cases.json"
+    filename = "transfer.json" if args.transfer else "challenge.json" if args.challenge else "routing_cases.json"
     report = evaluate(json.loads((ROOT / filename).read_bytes()))
     print(json.dumps(report, indent=2))
     if args.check:
         t = report["total"]
-        if args.challenge:
-            if sum(t.values()) != 30 or t["correct"] < 27 or t["wrong"] + t["false_route"] > 1 or t["missed"] > 2:
-                sys.exit("Challenge threshold failed")
-        elif sum(t.values()) != 60 or t["correct"] < 60:
+        target = 24 if args.transfer else 30 if args.challenge else 60
+        if sum(t.values()) != target or t["correct"] != target:
             sys.exit("Routing evaluation failed")

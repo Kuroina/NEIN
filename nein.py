@@ -6,7 +6,11 @@ import re
 import sys
 import zipfile
 
-VERSION = "0.5.0"
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+import adaptive
+
+VERSION = "0.6.0"
 
 ROOT = Path(__file__).resolve().parent
 RULES = [
@@ -21,9 +25,9 @@ RULES = [
     ('30 hari terakhir|last 30 days', 'last30days', 'Kepler'),
     ('tren terbaru|kabar terbaru|rumor', 'nein-trend-research', 'Kepler'),
     ('cari repo publik|v2ex|github publik', 'agent-reach', 'Kepler'),
-    ('quiz me|kuis|ajari bertahap', 'socratic-tutor', 'NEIN'),
+    ('quiz me|quiz|kuis|ajari bertahap', 'socratic-tutor', 'NEIN'),
     ('internship|magang|lowongan|interview|lamaran kerja', 'nein-career-research', 'Kepler'),
-    ('jadwal|pengaturan tugas|kalender|handoff', 'nein-personal-organization', 'NEIN'),
+    ('schedule|jadwal|pengaturan tugas|kalender|handoff', 'nein-personal-organization', 'NEIN'),
     ('bandingkan opsi|compare options|ringkas operasi', 'nein-compare-and-summarize', 'NEIN'),
     ('pilihan aplikasi|alternatif aplikasi|rekomendasi aplikasi', 'nein-practical-discovery', 'NEIN'),
     ('cerita personal|etiket|balas chat|draft chat|curhat|pesan singkat', 'nein-communication-and-reflection', 'Echo'),
@@ -38,8 +42,8 @@ RULES = [
     ('isometrik|isometric', 'anatomy', 'Muse'),
     ('ukur audio|analisis frekuensi|audio analysis|librosa', 'librosa-audio-analysis', 'Muse'),
     ('review security|review the security|security review|cek keamanan|audit keamanan|review keamanan|verifikasi independen', 'nein-defensive-code-review', 'Veritas'),
-    ('docx|pandoc|konversi word|citeproc', 'pandoc-local', 'Kepler'),
-    ('markitdown|(?:html|csv|json|teks|text) (?:ke|to) markdown|ekstrak tabel', 'markitdown-local', 'Sage'),
+    ('docx|epub|pandoc|konversi word|convert word|word to markdown|word ke markdown|citeproc', 'pandoc-local', 'Kepler'),
+    (r'markitdown|(?:convert|turn|transform|ubah|konversi)(?: (?!(?:word|docx|epub|pandoc)\b)[\w-]+){0,8} (?:to|into|ke|menjadi) markdown|(?:html|csv|json|teks|text) (?:ke|to) markdown|ekstrak tabel', 'markitdown-local', 'Sage'),
     ('doi|sitasi|citation|literatur|slr|bibliografi|daftar pustaka', 'publication-writing-intelligence', 'Kepler'),
     ('simply supported|vertical reactions|beam reactions?|audit engineering|engineering audit|beam loading|balok|beban|reaksi tumpuan|tegangan|konversi satuan', 'nein-civil-engineering', 'Euclid'),
     ('debug|bug|refactor|pytest|kode python|coding|ruff', 'nein-software-delivery', 'Forge'),
@@ -70,7 +74,7 @@ def guide(name):
 # Exclusions last through a coordinated list, until punctuation or a new intent.
 BOUNDARY = re.compile(
     r"[,;.!?\n]+|\b(?:but|instead|rather|tapi|tetapi|melainkan|namun|lalu|then)\b|"
-    r"\b(?:and|dan)\s+(?=(?:please|run|use|debug|check|show|buatkan|tolong|cek|gunakan)\b)", re.I)
+    r"\b(?:and|dan)\s+(?=(?:please|run|use|debug|check|show|give|ask|berikan|buatkan|tolong|cek|gunakan)\b)", re.I)
 EXCLUDE = re.compile(
     r"\b(?:do not|don't|dont|never|skip|avoid|without|exclude|no|not|"
     r"jangan(?:lah)?|bukan|tanpa|hindari|tidak (?:perlu|usah|mau)|ga(?:k)? usah)\b"
@@ -121,10 +125,19 @@ def alternatives(text):
     return list(dict.fromkeys(options))
 
 
-def route(request, *, source="user", solo=False, prefer=None, explain=False):
+SCHEDULING = re.compile(
+    r"^(?:(?:please|tolong|can you|bisa|mohon)\s+)*(?:schedule\s+(?:a|an|the|my|our)\b|"
+    r"(?:buat(?:kan)?|susun|atur|rancang|siapkan)\s+(?:jadwal|kalender)\b)", re.I)
+
+
+def route(request, *, source="user", solo=False, prefer=None, explain=False,
+          discover=None, profile=None, learn=None, forget=False):
     if source != "user" or not isinstance(request, str) or not 1 <= len(request) <= 4000 or not request.strip():
         raise ValueError("Expected a bounded user request")
-    if prefer is not None and prefer not in OWNERS:
+    if (learn is not None or forget) and (profile is None or prefer is not None):
+        raise ValueError("Use a profile without --prefer to edit feedback")
+    packages = adaptive.discover(discover) if discover is not None else {}
+    if prefer is not None and prefer not in OWNERS and prefer not in packages:
         raise ValueError("Unknown preferred skill")
     text, excluded = split_scope(request)
     ids = identifiers(text)
@@ -134,25 +147,59 @@ def route(request, *, source="user", solo=False, prefer=None, explain=False):
     ranked = sorted(scores, key=lambda k: (scores[k][0], k != prefer, scores[k][1]))
     candidates = [(k, -scores[k][0]) for k in ranked]
     options = alternatives(text)
+    custom = []
+    if packages:
+        import studio
+        custom = studio.hits(text, packages)
+    explicit = list(dict.fromkeys(ids + [k for k in custom if k in IDENTIFIER.findall(text.lower())]))
     reason = "no_match"
     skill = None
+    if custom:
+        if explicit and not CHOICE.search(text):
+            options = explicit
+        else:
+            options = list(dict.fromkeys(custom + (options or ranked[:1])))
     if len(options) > 1 and "nein-compare-and-summarize" in scores:
         skill, reason = "nein-compare-and-summarize", "comparison"
     elif len(options) > 1:
         reason = "clarify"
         if prefer in options:
             skill, reason = prefer, "preferred_option"
-    elif ids:
-        skill, reason = ids[0], "explicit_id"
+    elif explicit:
+        skill, reason = explicit[0], "explicit_id"
+    elif custom:
+        skill, reason = custom[0], "package_trigger"
+    elif "nein-personal-organization" in scores and SCHEDULING.search(text):
+        skill, reason = "nein-personal-organization", "task_intent"
     elif ranked:
         skill, reason = ranked[0], "phrase_length"
         if len(ranked) > 1 and scores[skill][0] == scores[ranked[1]][0]:
             reason = "preferred_tie" if skill == prefer else "first_mention"
     elif excluded:
         reason = "excluded"
-    if skill:
+    required, blocked = [], []
+    if skill in packages:
+        order = []
+        studio.expand(skill, packages, [], order)
+        required = order[:-1]
+        denied = set(studio.hits(excluded, packages) + identifiers(excluded) + list(signals(excluded)))
+        blocked = sorted(set(required) & denied)
+        if blocked:
+            skill, reason = None, "blocked_prerequisite"
+    tied = []
+    if reason in ("first_mention", "preferred_tie"):
+        tied = [k for k in ranked if scores[k][0] == scores[ranked[0]][0]]
+    if learn is not None:
+        if learn not in tied:
+            raise ValueError("Choose a tied built-in skill")
+        guide(learn)
+    if profile is not None:
+        saved = adaptive.feedback(profile, OWNERS, tied, learn, forget)
+        if saved and prefer is None:
+            skill, reason = saved, "local_feedback"
+    if skill and skill not in packages:
         guide(skill)
-    owner = OWNERS.get(skill, "NEIN")
+    owner = OWNERS.get(skill, "contributor" if skill else "NEIN")
     result = {"skill": skill, "owner": owner, "mode": "direct" if solo or owner == "NEIN" else "suggest",
               "executed": False}
     if explain:
@@ -160,8 +207,20 @@ def route(request, *, source="user", solo=False, prefer=None, explain=False):
             result["excluded"] = sorted(set(signals(excluded)) | set(identifiers(excluded)))
         if len(options) > 1:
             result["options"] = options
+        if packages:
+            result["discovery"] = {"validated": sorted(packages), "matched": custom}
+            if excluded:
+                result["excluded"] = sorted(set(result["excluded"]) | set(studio.hits(excluded, packages)))
+            if required:
+                result["prerequisites"] = required
+            if blocked:
+                result["blocked"] = blocked
+        if tied:
+            result["tied"] = tied
         result["reason"] = reason
         result["matches"] = [{"skill": name, "words": words} for name, words in candidates]
+        result["confidence"] = adaptive.evidence(reason, result["matches"])
+        result["explanation"] = adaptive.REASONS[reason]
     return result
 
 
@@ -181,8 +240,16 @@ def main():
     parser.add_argument("--solo", action="store_true")
     parser.add_argument("--explain", action="store_true", help="Include the selection rule and ranked matches")
     parser.add_argument("--prefer", metavar="ID", help="Resolve an offered choice or break a phrase tie")
+    parser.add_argument("--discover", type=Path, help="Validate local package subfolders for this call")
+    parser.add_argument("--profile", type=Path, help="Use a local feedback directory")
+    change = parser.add_mutually_exclusive_group()
+    change.add_argument("--learn", metavar="ID", help="Save a preference for tied built-in candidates")
+    change.add_argument("--forget", action="store_true", help="Clear the current tie preference")
     args = parser.parse_args()
-    if not args.request and (args.solo or args.explain or args.prefer is not None):
+    if args.discover and not (args.request or args.list):
+        parser.error("--discover requires a request or --list")
+    if not args.request and (args.solo or args.explain or args.prefer is not None or args.profile
+                             or args.learn is not None or args.forget):
         parser.error("Routing options require a request")
     try:
         if args.doctor:
@@ -199,12 +266,16 @@ def main():
             if not ok:
                 sys.exit(1)
         elif args.list:
-            print(json.dumps(OWNERS, indent=2))
+            catalog = OWNERS.copy()
+            if args.discover:
+                catalog.update(dict.fromkeys(adaptive.discover(args.discover), "contributor"))
+            print(json.dumps(catalog, indent=2))
         elif args.guide is not None:
             sys.stdout.buffer.write(guide(args.guide).encode("utf8"))
         else:
-            print(json.dumps(route(args.request, solo=args.solo, prefer=args.prefer, explain=args.explain)))
-    except ValueError as exc:
+            print(json.dumps(route(args.request, solo=args.solo, prefer=args.prefer, explain=args.explain,
+                                   discover=args.discover, profile=args.profile, learn=args.learn, forget=args.forget)))
+    except (OSError, ValueError, RecursionError) as exc:
         parser.error(str(exc))
 
 

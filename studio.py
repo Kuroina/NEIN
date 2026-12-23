@@ -193,7 +193,9 @@ def main(argv=None):
     commands.add_parser("validate").add_argument("folders", nargs="+")
     plan = commands.add_parser("compose")
     plan.add_argument("request")
-    plan.add_argument("--package", action="append", default=[])
+    source = plan.add_mutually_exclusive_group()
+    source.add_argument("--package", action="append", default=[])
+    source.add_argument("--discover", type=Path, help="Validate all direct package subfolders")
     commands.add_parser("guide").add_argument("folder")
     args = parser.parse_args(argv)
     try:
@@ -207,7 +209,8 @@ def main(argv=None):
             sys.stdout.buffer.write(read_package(Path(args.folder))[1].encode())
             return
         else:
-            report = compose(args.request, load(args.package))
+            packages = nein.adaptive.discover(args.discover) if args.discover else load(args.package)
+            report = compose(args.request, packages)
         print(json.dumps(report, indent=2))
     except (OSError, ValueError, RecursionError) as exc:
         parser.error(str(exc))

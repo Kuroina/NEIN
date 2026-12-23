@@ -8,13 +8,25 @@
 
 [Download](https://github.com/Kuroina/NEIN/releases/latest) · [Build a skill](STUDIO.md) · [36 skills](SKILLS.md) · [9 integrations](INTEGRATIONS.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
+## Adaptive Intelligence Engine
+
+See why NEIN made a choice, discover local skills and teach it how to resolve a tie.
+
+```sh
+python -I nein.pyz "debug Zotero" --explain
+python -I nein.pyz "debug Zotero" --profile "~/.nein-demo" --learn pyzotero-local
+python -I nein.pyz "debug another Zotero task" --profile "~/.nein-demo" --explain
+```
+
+The first request has two equally specific matches. The second saves your choice locally. The third reuses it for the same tied skills. Omit the profile to keep routing stateless. [Inspect scoring rules, discover packages or forget a choice](ADAPTIVE.md).
+
 ## Compose a workflow
 
 From a source checkout, try the example contributed skill.
 
 ```sh
 python -I nein.py --studio validate examples/release-brief
-python -I nein.py --studio compose "reproduce a bug then draft release notes" --package examples/release-brief
+python -I nein.py --studio compose "reproduce a bug then draft release notes" --discover examples
 ```
 
 | Step | Selected guide | Why |
@@ -23,7 +35,7 @@ python -I nein.py --studio compose "reproduce a bug then draft release notes" --
 | 2 | `verification-before-completion` | The release guide requires evidence |
 | 3 | `release-brief` | The local package matches the second task |
 
-The result is a JSON plan. You choose which steps to run. [Create your own package](STUDIO.md) or download the [offline benchmark dashboard](https://github.com/Kuroina/NEIN/releases/download/v0.5.0/benchmarks.html).
+The result is a JSON plan. You choose which steps to run. [Create your own package](STUDIO.md) or download the [offline benchmark dashboard](https://github.com/Kuroina/NEIN/releases/download/v0.6.0/benchmarks.html).
 
 ## Quick start
 
@@ -48,7 +60,9 @@ The first command returns the following decision.
   "matches": [
     {"skill": "nein-defensive-code-review", "words": 2},
     {"skill": "pyzotero-local", "words": 1}
-  ]
+  ],
+  "confidence": {"score": 85, "band": "high", "method": "rule_strength"},
+  "explanation": "The most specific matching phrase wins."
 }
 ```
 
@@ -79,7 +93,7 @@ python -I nein.pyz "Jangan pakai Pandoc, cek keamanan saja" --explain
 
 The first request returns a null skill and `reason: clarify`. The second picks the offered preference. The third excludes Pandoc and selects the security guide. Ask the user to choose when the reason is `clarify`.
 
-An explicit skill ID in an affirmative instruction takes priority over phrases. Among equally specific phrases, the preferred skill wins, then the earliest mention. Preferences apply to one request. Use `--solo` for direct handling. The router stores no history and does not train on requests.
+An explicit skill ID in an affirmative instruction takes priority over phrases. Among equally specific phrases, the preferred skill wins, then the earliest mention. `--prefer` applies to one request. Use `--solo` for direct handling. Saved preferences are opt-in. Confidence is a rule score, not a probability.
 
 ## Offline examples
 
@@ -126,7 +140,14 @@ The [setup guide](INTEGRATIONS.md) covers platform requirements, data access and
 
 Run `python -I -B dashboard.py --html benchmarks.html` to compare release history and inspect missed cases. Omit `--html` for JSON. The eight workflow examples are scored separately from single-skill routing.
 
-On 30 synthetic challenge requests, NEIN 0.2.0 made **27 correct decisions** compared with 16 in 0.1.0. Incorrect suggestions fell from 13 to 1, while missed requests rose from 1 to 2. See the [evaluation, remaining errors and reproduction steps](EVALUATION.md). The suite also includes 48 original regressions and 60 development cases.
+| Synthetic set | v0.5.0 | v0.6.0 |
+| --- | ---: | ---: |
+| Challenge | 27/30 | 30/30 |
+| Additional bilingual cases | 13/24 | 24/24 |
+| Original regressions | 48/48 | 48/48 |
+| Development | 60/60 | 60/60 |
+
+The challenge guided these changes. The additional cases were also visible during development. Exact decisions include correct abstentions. See [methods and limitations](EVALUATION.md).
 
 ## Development and verification
 
@@ -139,6 +160,8 @@ python -I -B benchmark.py
 python -I -B test_routing.py
 python -I -B test_setup.py
 python -I -B test_studio.py
+python -I -B test_adaptive.py
+python -I -B evaluate.py --transfer --check
 python -I -B dashboard.py --check
 python -I -B evaluate.py --check
 python -I -B evaluate.py --challenge --check

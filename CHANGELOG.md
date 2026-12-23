@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Explain rule strength and tie decisions. Discover validated package collections in the router and composer.
+- Save or forget a local preference for tied built-in skills without retaining prompts.
+- Improve bilingual exclusion boundaries, scheduling intent and Markdown conversion while preserving Pandoc for Word, DOCX and EPUB.
+- Add 24 bilingual regression cases and per-band counts to the offline dashboard.
+
 ## 0.5.0
 
 - Create and validate local skill packages from source or the portable CLI.

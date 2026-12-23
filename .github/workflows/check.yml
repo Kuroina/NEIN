@@ -25,6 +25,8 @@ jobs:
       - run: python -I -B test_routing.py
       - run: python -I -B test_setup.py
       - run: python -I -B test_studio.py
+      - run: python -I -B test_adaptive.py
+      - run: python -I -B evaluate.py --transfer --check
       - run: python -I -B nein.py --studio validate examples/release-brief
       - run: python -I -B dashboard.py --check --html benchmarks.html
       - run: python -I -B evaluate.py --check

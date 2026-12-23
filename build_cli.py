@@ -10,7 +10,7 @@ import nein
 
 
 def build(output):
-    files = {"nein.py": "nein.py", "studio.py": "studio.py", "LICENSE": "LICENSE", "CITATION.cff": "CITATION.cff",
+    files = {"nein.py": "nein.py", "studio.py": "studio.py", "adaptive.py": "adaptive.py", "LICENSE": "LICENSE", "CITATION.cff": "CITATION.cff",
              "THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md"}
     for name in nein.OWNERS:
         entry = f".agents/skills/{name}/SKILL.md"

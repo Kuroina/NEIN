@@ -15,7 +15,8 @@ import studio
 
 def measure():
     scores = {}
-    for key, filename in (("development", "routing_cases.json"), ("challenge", "challenge.json")):
+    for key, filename in (("development", "routing_cases.json"), ("challenge", "challenge.json"),
+                          ("transfer", "transfer.json")):
         scores[key] = evaluate.evaluate(json.loads((ROOT / filename).read_bytes()))
     cases = [
         ("debug then draft release notes", ["nein-software-delivery", "verification-before-completion", "release-brief"]),
@@ -49,7 +50,7 @@ main{width:min(1040px,92%);margin:4vw auto}header,section,article{border-radius:
 header{background:#10363a;color:white}small,code{font:14px ui-monospace,monospace;overflow-wrap:anywhere}
 header small{letter-spacing:.1em;color:#a5ecd1}h1{font-size:clamp(30px,5vw,52px);line-height:1.1;letter-spacing:-.04em;margin:22px 0 8px}
 h2{margin:0 0 8px;font-size:22px}p{margin:8px 0}section,article{background:white;border:1px solid #dae3dd}
-section,.cards{margin-top:16px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+section,.cards{margin-top:16px}.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 strong{display:block;font-size:clamp(25px,4vw,38px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 article{padding:18px}article:last-child{background:#d5f5e5}summary{cursor:pointer;font-weight:650;padding:14px 0}
 details{border-top:1px solid #dce5e2}table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
@@ -77,7 +78,7 @@ def render(data):
     html = [HEADER, f"<header><small>NEIN &nbsp; / &nbsp; v{version}</small><h1>Routing benchmarks</h1>"
             "<p>Offline decisions on bilingual, synthetic requests. Each set is scored separately.</p></header>",
             '<div class="cards">']
-    for key in ("regression", "development", "challenge", "workflows"):
+    for key in ("regression", "development", "challenge", "transfer", "workflows"):
         record = data[key]
         if "groups" in record:
             score, total = record["total"]["correct"], sum(record["total"].values())
@@ -85,18 +86,21 @@ def render(data):
             score, total = record["matched"], record["total"]
         html.append(f'<article>{key.title()}<strong>{score} / {total}</strong></article>')
     html.append("</div><section><h2>Release history</h2><p>Expand a set to inspect group scores and case IDs.</p>")
-    for key in ("challenge", "development"):
+    for key in ("challenge", "transfer", "development"):
         record = data[key]
-        rows = [row("v" + v, snapshot[key]) for v, snapshot in data["history"].items()]
+        rows = [row("v" + v, snapshot[key]) for v, snapshot in data["history"].items() if key in snapshot]
         rows.append(row("v" + version, record["total"]))
         html.append(f'<h3>{key.title()}</h3>' + table(rows))
         html.append(f'<details><summary>Inspect {key} cases in v{version}</summary>')
         html.append(table(row(group, values) for group, values in record["groups"].items()))
+        html.append("<h4>Exact decisions by rule strength</h4><p>" + " &middot; ".join(
+            f'{band.title()} {counts["correct"]}/{counts["total"]}'
+            for band, counts in record["bands"].items() if counts["total"]) + "</p>")
         for group, index, expected, actual in record["errors"]:
             html.append(f'<p><code>{escape(group)} #{index}</code> expected <b>{escape(expected or "none")}</b>'
                         f' &middot; selected {escape(actual or "none")}</p>')
         html.append("</details>")
-    html.append("</section><footer>Exact includes correct abstentions. The workflow set checks ordered plans, "
+    html.append("</section><footer>Rule strength is a heuristic. Exact includes correct abstentions. The workflow set checks ordered plans, "
                 "prerequisites and exclusions. These fixtures do not measure real-world accuracy or model quality. "
                 "Historical scores use the same development and challenge labels. See EVALUATION.md.</footer></main></html>")
     return "".join(html)
@@ -113,5 +117,8 @@ if __name__ == "__main__":
             dest.write(render(report))
     else:
         print(json.dumps(report, indent=2))
+    if args.check and any(report[k]["total"]["correct"] != n for k, n in
+                          (("challenge", 30), ("transfer", 24), ("development", 60))):
+        sys.exit("Routing checks failed")
     if args.check and any(report[key]["missed_cases"] for key in ("workflows", "regression")):
         sys.exit("Regression or workflow checks failed")

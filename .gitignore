@@ -229,3 +229,6 @@
 !/examples/release-brief/SKILL.md
 !/examples/release-brief/LICENSE
 !/transfer.json
+!/adaptive.py
+!/test_adaptive.py
+!/ADAPTIVE.md
