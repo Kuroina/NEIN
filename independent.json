@@ -1,0 +1,170 @@
+{
+  "english": [
+    [
+      "What do designers call the effect where the background moves slower than the foreground as you scroll?",
+      "animation-vocabulary"
+    ],
+    [
+      "Draft an ADR explaining why we kept SQLite for offline use.",
+      "documentation-and-adrs"
+    ],
+    [
+      "Check the privacy implications of this patch that adds telemetry to the export button.",
+      "nein-defensive-code-review"
+    ],
+    [
+      "Give me an isometric illustration plan for a tiny greenhouse with a cutaway roof.",
+      "anatomy"
+    ],
+    [
+      "Help me master conditional probability by quizzing me one question at a time over several sessions.",
+      "socratic-tutor"
+    ],
+    [
+      "Can you check whether each claim in my paper's discussion is supported by its cited study?",
+      "publication-writing-intelligence"
+    ],
+    [
+      "I wrote this onboarding manual. Turn it into a reusable assistant skill for new volunteers.",
+      "book-to-skill"
+    ],
+    [
+      "How should I convert these scanned meeting minutes to Markdown while retaining the headings?",
+      "markitdown-local"
+    ],
+    [
+      "Before we open the pull request, rerun the checks and show me evidence that they passed.",
+      "verification-before-completion"
+    ],
+    [
+      "Research the last 30 days of city announcements about new cycle lanes.",
+      "last30days"
+    ]
+  ],
+  "indonesian": [
+    [
+      "Kenapa bagian luar gelas berisi es bisa basah padahal gelasnya tidak bocor?",
+      "nein-everyday-curiosity"
+    ],
+    [
+      "Tolong cek hitungan reaksi tumpuan balok sederhana ini, termasuk satuan beban meratanya.",
+      "nein-civil-engineering"
+    ],
+    [
+      "Aku ingin rekomendasi tiga film tentang persahabatan di masa tua yang akhir ceritanya hangat.",
+      "nein-cultural-discovery"
+    ],
+    [
+      "Sebelum kukirim ke dosen, coba baca pesan ini. Apakah permintaan perpanjangan waktunya terdengar sopan?",
+      "nein-communication-and-reflection"
+    ],
+    [
+      "Susun jadwal tugas besok dari daftar ini. Aku cuma punya waktu dua jam sebelum kelas sore.",
+      "nein-personal-organization"
+    ],
+    [
+      "Bantu nilai apakah lowongan magang pengawas lapangan ini cocok untuk mahasiswa semester lima.",
+      "nein-career-research"
+    ],
+    [
+      "Buat satu pertanyaan belajar singkat setiap pagi selama seminggu tentang sejarah pelabuhan.",
+      "nein-daily-knowledge"
+    ],
+    [
+      "Bagi materi sidang ini jadi delapan salindia dan tentukan urutan penyampaiannya.",
+      "guizang-ppt-local"
+    ],
+    [
+      "Ubah catatan bacaan yang boleh kupakai ini menjadi kerangka belajar dengan rujukan halaman.",
+      "nein-learning-from-sources"
+    ],
+    [
+      "Bandingkan dua lokasi pameran ini berdasarkan biaya sewa, kapasitas, dan akses angkutan umum.",
+      "nein-compare-and-summarize"
+    ]
+  ],
+  "mixed": [
+    [
+      "Bantu susun urutan pedal gitar buat clean tone yang tetap hangat saat chorus aktif.",
+      "guitar-tone-intelligence"
+    ],
+    [
+      "Let's practice speaking English. Kamu jadi petugas hotel dan aku mau minta pindah kamar.",
+      "nein-english-conversation"
+    ],
+    [
+      "Cek metadata di Zotero library ini, terutama DOI yang kosong dan nama penulis yang terbalik.",
+      "pyzotero-local"
+    ],
+    [
+      "Dari hasil tes Wi-Fi ini, jelasin dampak jitter dan packet loss ke kualitas video call.",
+      "nein-network-baseline"
+    ],
+    [
+      "Bikin workflow diagram untuk proses retur barang dari request pembeli sampai refund disetujui.",
+      "archify-local"
+    ],
+    [
+      "Tolong buat render brief untuk video produk 15 detik, termasuk aspect ratio dan frame rate.",
+      "lemo-opuscar"
+    ],
+    [
+      "Ada klaim kalau remote work makin jarang sejak 2022. Can you check whether the trend holds up?",
+      "nein-trend-research"
+    ],
+    [
+      "Bisa jelasin hasil pengukuran tempo dan spectral centroid dari file WAV lokal ini?",
+      "librosa-audio-analysis"
+    ],
+    [
+      "Perlu dependency baru cuma buat format tanggal? Find the simplest implementation pakai fitur bawaan kalau bisa.",
+      "ponytail"
+    ],
+    [
+      "Simpan progress proyek di file supaya sesi berikutnya bisa lanjut dari checkpoint terakhir.",
+      "planning-with-files"
+    ]
+  ],
+  "abstain": [
+    [
+      "Set the kitchen timer for twelve minutes.",
+      null
+    ],
+    [
+      "Tolong matikan lampu teras sekarang.",
+      null
+    ],
+    [
+      "What is the plural of cactus?",
+      null
+    ],
+    [
+      "Ganti nama folder Downloads jadi Arsip.",
+      null
+    ],
+    [
+      "Jangan buat diagram alur dulu, aku masih menunggu persetujuan.",
+      null
+    ],
+    [
+      "Skip the code review for now. No action needed.",
+      null
+    ],
+    [
+      "Aku belum milih antara latihan speaking dan cari rekomendasi film. Tunggu dulu ya.",
+      null
+    ],
+    [
+      "Should I ask for a video render brief or a slide outline? Hold off on both.",
+      null
+    ],
+    [
+      "Tolong urutkan alfabetis kata mangga, jeruk, dan apel.",
+      null
+    ],
+    [
+      "Play the next track dan naikkan volume sedikit.",
+      null
+    ]
+  ]
+}
