@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- Open a local playground from the portable CLI or source with `--playground`.
+- Search built-in guides and validated local collections, inspect prerequisites and export plans.
+- Replay 40 independently authored synthetic cases. The unchanged router scored 18/40.
+- Run browser interactions at five viewport widths in integration CI.
+
 ## 0.6.0
 
 - Explain rule strength and tie decisions. Discover validated package collections in the router and composer.

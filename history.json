@@ -79,5 +79,26 @@
       "missed": 2,
       "false_route": 0
     }
+  },
+  "0.6.0": {
+    "revision": "e361d60",
+    "development": {
+      "correct": 60,
+      "wrong": 0,
+      "missed": 0,
+      "false_route": 0
+    },
+    "challenge": {
+      "correct": 30,
+      "wrong": 0,
+      "missed": 0,
+      "false_route": 0
+    },
+    "transfer": {
+      "correct": 24,
+      "wrong": 0,
+      "missed": 0,
+      "false_route": 0
+    }
   }
 }

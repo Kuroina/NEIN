@@ -41,14 +41,20 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--independent", action="store_true", help="Score the independent snapshot")
     selection.add_argument("--transfer", action="store_true", help="Score additional bilingual requests")
     selection.add_argument("--challenge", action="store_true", help="Score the post-freeze set")
     args = parser.parse_args()
     filename = "transfer.json" if args.transfer else "challenge.json" if args.challenge else "routing_cases.json"
+    if args.independent:
+        filename = "independent.json"
     report = evaluate(json.loads((ROOT / filename).read_bytes()))
     print(json.dumps(report, indent=2))
     if args.check:
         t = report["total"]
         target = 24 if args.transfer else 30 if args.challenge else 60
-        if sum(t.values()) != target or t["correct"] != target:
+        if args.independent:
+            if sum(t.values()) != 40 or t["correct"] < 18 or t["wrong"] > 2 or t["false_route"] > 2:
+                sys.exit("Independent snapshot regression")
+        elif sum(t.values()) != target or t["correct"] != target:
             sys.exit("Routing evaluation failed")

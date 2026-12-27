@@ -33,6 +33,11 @@ class ReleaseTests(unittest.TestCase):
         self.assertNotIn("confidential", str(nein.route("debug confidential", explain=True)))
         self.assertRaises(ValueError, nein.guide, "../LICENSE")
 
+    def test_citation_versions(self):
+        citation = (Path(__file__).parent / "CITATION.cff").read_text("utf8")
+        self.assertIn(f"title: NEIN\nversion: {nein.VERSION}\n", citation)
+        self.assertIn("title: imageio-ffmpeg\n  version: 0.6.0", citation)
+
     def test_portable(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="page-type" content="software"><meta name="site-kind" content="software">
+<title>NEIN Studio</title>
+<link rel="stylesheet" href="/app.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg viewBox="0 0 40 32" aria-hidden="true"><path fill="currentColor" d="M0 30 8 2h7L7 30zm11 0 7-26 9 13 4-15h8l-8 28h-6l-7-11-3 11z"/></svg>NEIN <span>Studio</span></div>
+<nav aria-label="Workspace">
+<button data-page="play" aria-pressed="true"><i data-icon="play"></i>Playground</button>
+<button data-page="registry"><i data-icon="grid"></i>Registry</button>
+<button data-page="bench"><i data-icon="bars"></i>Benchmarks</button>
+</nav>
+<div class="status"><b></b> Local <code id="version"></code></div>
+</div></header>
+<main class="wrap">
+<p role="alert" id="error" hidden></p>
+<section id="play">
+<div class="title"><div><h1>Routing playground</h1><p>Explore how NEIN maps a request to skills. No tools run.</p></div>
+<button id="download" class="subtle" disabled><i data-icon="down"></i>Export JSON</button></div>
+<div class="work">
+<div class="input panel">
+<div class="strip"><label for="request"><i data-icon="prompt"></i>Request</label><button id="clear">Clear</button></div>
+<div class="pad">
+<div class="compose"><div class="tabs mode"><button id="multi" aria-pressed="true">Workflow</button><button id="single">Single skill</button></div>
+<div class="editor"><textarea maxlength="4000" id="request" spellcheck="false" placeholder="Describe a task in English or Indonesian"></textarea>
+<div class="line"><small id="hint">Separate steps with then or lalu</small><small id="count"></small></div></div>
+<button class="primary" id="run"><i data-icon="play"></i><span id="action">Build workflow</span><kbd>Ctrl ↵</kbd></button></div>
+<h3>Try an example</h3><div id="examples"></div>
+</div></div>
+<div class="panel output">
+<div class="strip"><h2><i data-icon="flow"></i>Workflow</h2><div class="tabs"><button id="graph" aria-pressed="true">Flow</button><button id="raw">JSON</button></div></div>
+<div id="canvas"><div class="line"><span id="state" role="status"></span><small id="steps"></small></div><div id="nodes"></div></div>
+<div id="inspector"></div><pre id="json" hidden></pre>
+</div></div>
+</section>
+<section id="registry" hidden>
+<div class="title"><div><h1>Skill registry</h1><p>Inspect built-in guides and validated local packages before planning.</p></div></div>
+<div class="filters"><input id="search" type="search" placeholder="Search skills, roles or descriptions" aria-label="Search skills">
+<select id="role" aria-label="Filter by role"><option value="">All roles</option></select>
+<select id="source" aria-label="Filter by source"><option value="">All sources</option><option>Built-in</option><option>Local</option></select>
+<span id="found" role="status"></span></div>
+<div id="cards"></div>
+</section>
+<section id="bench" hidden>
+<div class="title"><div><h1>Independent benchmark</h1><p>40 synthetic cases written separately from router development. Built-in skills only.</p></div></div>
+<div id="metrics" class="panel"></div>
+<div class="filters"><select id="group" aria-label="Filter group"><option value="">All groups</option></select><select id="outcome" aria-label="Filter outcome"><option value="">All outcomes</option><option>Correct</option><option>Missed</option><option>Wrong</option><option>Unwanted</option></select><span id="shown" role="status"></span></div>
+<div id="cases" class="panel"></div>
+</section>
+<footer><span>NEIN <span id="total"></span></span><span>Loopback only · No prompt history</span></footer>
+</main>
+<dialog id="modal"><div class="strip"><h2 id="guideTitle"></h2><button id="close" aria-label="Close guide">Close</button></div><div class="pad"><div id="meta"></div><pre id="guide"></pre><button class="primary" id="use">Use in playground</button></div></dialog>
+</body></html>

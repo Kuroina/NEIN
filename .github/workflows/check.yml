@@ -26,6 +26,8 @@ jobs:
       - run: python -I -B test_setup.py
       - run: python -I -B test_studio.py
       - run: python -I -B test_adaptive.py
+      - run: python -I -B test_playground.py
+      - run: python -I -B evaluate.py --independent --check
       - run: python -I -B evaluate.py --transfer --check
       - run: python -I -B nein.py --studio validate examples/release-brief
       - run: python -I -B dashboard.py --check --html benchmarks.html
@@ -53,6 +55,8 @@ jobs:
         run: python -I -B integrations/setup.py all --runtime "${{ runner.temp }}/NEIN checks"
       - name: Run all nine integrations with public and synthetic inputs
         run: python -I -B integrations/check.py --online --fixture --runtime "${{ runner.temp }}/NEIN checks"
+      - name: Test the portable playground in Chromium at five viewport sizes
+        run: python -I -B ui/check.py "${{ runner.temp }}/NEIN checks"
       - name: Verify integrity after execution
         run: python -I -B integrations/setup.py --doctor --json --runtime "${{ runner.temp }}/NEIN checks"
       - name: Repeat installation using verified files

@@ -10,7 +10,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import adaptive
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 
 ROOT = Path(__file__).resolve().parent
 RULES = [
@@ -234,6 +234,8 @@ def main():
     parser.add_argument("--version", action="version", version="NEIN " + VERSION)
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("request", nargs="?")
+    action.add_argument("--playground", action="store_true", help="Start a local planning UI")
+    parser.add_argument("--no-browser", action="store_true", help="Print the playground URL without opening it")
     action.add_argument("--doctor", action="store_true", help="Check Python and embedded skill guides offline")
     action.add_argument("--list", action="store_true", help="List skill IDs and suggested roles")
     action.add_argument("--guide", metavar="ID", help="Print a skill guide as Markdown")
@@ -246,12 +248,17 @@ def main():
     change.add_argument("--learn", metavar="ID", help="Save a preference for tied built-in candidates")
     change.add_argument("--forget", action="store_true", help="Clear the current tie preference")
     args = parser.parse_args()
-    if args.discover and not (args.request or args.list):
-        parser.error("--discover requires a request or --list")
+    if args.no_browser and not args.playground:
+        parser.error("--no-browser requires --playground")
+    if args.discover and not (args.request or args.list or args.playground):
+        parser.error("--discover requires a request, --playground or --list")
     if not args.request and (args.solo or args.explain or args.prefer is not None or args.profile
                              or args.learn is not None or args.forget):
         parser.error("Routing options require a request")
     try:
+        if args.playground:
+            import playground
+            return playground.launch(args.discover, not args.no_browser)
         if args.doctor:
             invalid = []
             for name in OWNERS:

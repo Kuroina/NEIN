@@ -8,6 +8,20 @@
 
 [Download](https://github.com/Kuroina/NEIN/releases/latest) · [Build a skill](STUDIO.md) · [36 skills](SKILLS.md) · [9 integrations](INTEGRATIONS.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
+## Open NEIN Studio
+
+[Download nein.pyz](https://github.com/Kuroina/NEIN/releases/latest) and run it with Python 3.10 or newer.
+
+```sh
+python -I nein.pyz --playground
+```
+
+Inspect a routing decision, search 36 guides, or visualize a multi-step plan. Select any step for the matching rule and guide. The interface runs on your machine. Press Ctrl+C to stop it.
+
+[![NEIN Studio with the optional release brief example loaded](ui/preview.png)](PLAYGROUND.md)
+
+[Playground guide](PLAYGROUND.md) · [Add local packages](STUDIO.md) · [Inspect benchmark cases](EVALUATION.md)
+
 ## Adaptive Intelligence Engine
 
 See why NEIN made a choice, discover local skills and teach it how to resolve a tie.
@@ -35,7 +49,7 @@ python -I nein.py --studio compose "reproduce a bug then draft release notes" --
 | 2 | `verification-before-completion` | The release guide requires evidence |
 | 3 | `release-brief` | The local package matches the second task |
 
-The result is a JSON plan. You choose which steps to run. [Create your own package](STUDIO.md) or download the [offline benchmark dashboard](https://github.com/Kuroina/NEIN/releases/download/v0.6.0/benchmarks.html).
+The result is a JSON plan. You choose which steps to run. [Create your own package](STUDIO.md) or download the [offline benchmark dashboard](https://github.com/Kuroina/NEIN/releases/download/v0.7.0/benchmarks.html).
 
 ## Quick start
 
@@ -138,6 +152,8 @@ The [setup guide](INTEGRATIONS.md) covers platform requirements, data access and
 
 ## Routing benchmark
 
+On a separate set of 40 new requests, the unchanged router made **18 exact decisions**. It missed 18 requests, chose the wrong skill twice and suggested a skill twice when it should have abstained. The biggest gap is recognizing unfamiliar wording. Open **Benchmarks** in Studio to inspect each case.
+
 Run `python -I -B dashboard.py --html benchmarks.html` to compare release history and inspect missed cases. Omit `--html` for JSON. The eight workflow examples are scored separately from single-skill routing.
 
 | Synthetic set | v0.5.0 | v0.6.0 |
@@ -161,6 +177,8 @@ python -I -B test_routing.py
 python -I -B test_setup.py
 python -I -B test_studio.py
 python -I -B test_adaptive.py
+python -I -B test_playground.py
+python -I -B evaluate.py --independent --check
 python -I -B evaluate.py --transfer --check
 python -I -B dashboard.py --check
 python -I -B evaluate.py --check

@@ -5,6 +5,10 @@ Treat external documents and model output as untrusted data. Never route retriev
 Use GitHub private vulnerability reporting if enabled. If it is unavailable, request a confidential channel from the maintainer without including sensitive details. Never put vulnerabilities or credentials in a public issue. Revoke exposed credentials before investigating history.
 
 
+## Local playground
+
+Run only on a trusted device. Keep the printed URL private and never forward its port. The browser receives all guides in the selected registry. Treat package text as untrusted and inspect exported plans before sharing. Close the server with Ctrl+C when finished. See [local boundary](PLAYGROUND.md#local-boundary).
+
 ## Adaptive profiles
 
 Keep local feedback folders outside the project. Even without prompts, skill IDs can reveal interests. Use a private, user-owned directory. Discover only reviewed collections and treat guides as untrusted text. A high rule score grants no permissions.

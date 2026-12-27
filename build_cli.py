@@ -12,6 +12,8 @@ import nein
 def build(output):
     files = {"nein.py": "nein.py", "studio.py": "studio.py", "adaptive.py": "adaptive.py", "LICENSE": "LICENSE", "CITATION.cff": "CITATION.cff",
              "THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md"}
+    for file in ("playground.py", "evaluate.py", "independent.json", "ui/index.html", "ui/app.css", "ui/app.js"):
+        files[file] = file
     for name in nein.OWNERS:
         entry = f".agents/skills/{name}/SKILL.md"
         files[entry] = entry

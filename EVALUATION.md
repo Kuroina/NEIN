@@ -1,8 +1,24 @@
 # Routing evaluation
 
+## Independent routing snapshot · 0.7.0
+
+A separate AI author received the public skill catalog and guide descriptions, with instructions to avoid router code, prior tests and predictions. The [40 synthetic requests](independent.json) were [committed before scoring](https://github.com/Kuroina/NEIN/commit/c3ee495). No prompt matches a previous labeled request or original regression after case folding. The routing rules were held at v0.6.0. Independence here refers to case authorship and separation from implementation. There was no external human adjudication or production traffic.
+
+| Group | Exact | Missed | Wrong skill | Unwanted |
+| --- | ---: | ---: | ---: | ---: |
+| English | 4/10 | 6 | 0 | 0 |
+| Indonesian | 4/10 | 6 | 0 | 0 |
+| Mixed language | 2/10 | 6 | 2 | 0 |
+| Abstention | 8/10 | 0 | 0 | 2 |
+| Total | 18/40 | 18 | 2 | 2 |
+
+Ten of 30 positive requests received the intended skill. Eight of ten controls correctly received none. This small synthetic sample exposes gaps in phrase coverage. It cannot establish overall user accuracy. The 30/30 score below covers previously seen cases.
+
+Run `python -I -B evaluate.py --independent --check`. CI checks the 40-case count, an 18-decision floor and ceilings of two wrong and two unwanted selections. Passing CI means preserving this baseline. After release these cases become regression fixtures. Use a new unseen set to evaluate future changes.
+
 Run `python -I -B dashboard.py --html benchmarks.html` and open the file locally. The JSON output without `--html` includes one-based error IDs. The eight workflow cases check ordered steps or abstention separately from routing. CI runs these checks alongside the thresholds below.
 
-[Historical counts](history.json) use each tagged router from v0.1.0 through v0.5.0 with the identical development and challenge labels. For v0.1.0 use the evaluator from v0.2.0. The newest column of results is computed from the checkout each time. The portable file does not bundle the evaluation fixtures.
+[Historical counts](history.json) use each tagged router from v0.1.0 through v0.6.0 with the identical development and challenge labels. For v0.1.0 use the evaluator from v0.2.0. The newest column of results is computed from the checkout each time. The portable file includes only the independent snapshot for Studio.
 
 ## Adaptive routing in 0.6.0
 
@@ -10,7 +26,7 @@ The unchanged challenge improved from 27/30 to 30/30. The three previously misse
 
 A [second bilingual set](transfer.json) was committed in [9a06a8c](https://github.com/Kuroina/NEIN/commit/9a06a8c) before implementation. It covers exclusion scope, task intent, document conversion and ambiguous choices. The v0.5.0 router scored 13/24 and v0.6.0 scored 24/24. Both sets were visible during development and are regression tests. A separate blind evaluation would be needed to estimate generalization.
 
-Run `python -I -B evaluate.py --transfer --check`. To repeat the old score, use the v0.5.0 source in a separate directory and pass the same transfer cases to its evaluate.evaluate function. CI requires exact decisions on all three labeled routing sets. The dashboard groups results by [rule strength](ADAPTIVE.md) and includes correct null decisions. A high score can still be wrong.
+Run `python -I -B evaluate.py --transfer --check`. To repeat the old score, use the v0.5.0 source in a separate directory and pass the same transfer cases to its evaluate.evaluate function. CI requires exact decisions on development, challenge and transfer. The dashboard groups results by [rule strength](ADAPTIVE.md) and includes correct null decisions. A high score can still be wrong.
 
 ## Original routing changes in 0.2.0
 

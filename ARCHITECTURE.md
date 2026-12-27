@@ -24,6 +24,10 @@ The example runner maps ten fixed names to reviewed local programs and fixtures.
 Extend the catalog by adding a contract, rule, explicit allowlist entries and a test. Keep the fallback for ambiguous prompts. Patterns can misclassify context or negation.
 
 
+## Local playground
+
+`playground.py` binds a random loopback port. A static allowlist serves the UI. Session-bound JSON requests access the catalog, single-skill decisions or composed plans. The server creates a fixed registry at startup. The browser receives text guides and decisions and cannot request arbitrary filesystem paths. The UI never dispatches an adapter. See [Studio](PLAYGROUND.md) for the operating boundary.
+
 ## Integration boundary
 
 The separate integrate.py command accepts nine known identifiers. Each selects one fixed adapter. No router result is executed automatically. Dedicated subprocesses isolate dependency search paths. Keep the runtime outside Git. Agent Reach reads a user-specified public repository, Pyzotero uses loopback, and local converters operate on explicit files. Treat HTML scenes as executable code and use only trusted runtime folders. See [integration procedures](INTEGRATIONS.md).
