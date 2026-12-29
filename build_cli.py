@@ -12,7 +12,7 @@ import nein
 def build(output):
     files = {"nein.py": "nein.py", "studio.py": "studio.py", "adaptive.py": "adaptive.py", "LICENSE": "LICENSE", "CITATION.cff": "CITATION.cff",
              "THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md"}
-    for file in ("playground.py", "evaluate.py", "independent.json", "ui/index.html", "ui/app.css", "ui/app.js"):
+    for file in ("semantic.py", "intent_profiles.json", "language_rules.py", "skill_labels.json", "playground.py", "evaluate.py", "independent.json", "indonesian.json", "ui/index.html", "ui/app.css", "ui/app.js", "ui/locale.js"):
         files[file] = file
     for name in nein.OWNERS:
         entry = f".agents/skills/{name}/SKILL.md"

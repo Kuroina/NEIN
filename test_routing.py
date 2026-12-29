@@ -51,6 +51,29 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(nein.route("debug Zotero")["owner"], "Forge")
         self.assertEqual(nein.route("Zotero debug")["owner"], "Kepler")
 
+    def test_informal_exclusions(self):
+        for marker in ("jgn", "gausah", "nggak perlu", "g usah", "gk usah", "kagak usah"):
+            result = nein.route(f"{marker} cek DOI tapi benerin kodingan", explain=True)
+            self.assertEqual(result["skill"], "nein-software-delivery")
+            self.assertIn("publication-writing-intelligence", result["excluded"])
+        self.assertEqual(nein.route("jgn lupa cek DOI")["owner"], "Kepler")
+        self.assertIsNone(nein.route("debug, tunggu dulu ya.")["skill"])
+
+    def test_informal_intent(self):
+        self.assertLessEqual(nein.ID_PHRASES.keys(), nein.OWNERS.keys())
+        self.assertEqual(nein.route("bantuin aku buatin jadwal cek keamanan")["owner"], "NEIN")
+        self.assertEqual(nein.route("kok programku gak jalan")["skill"], "diagnosing-bugs")
+        self.assertEqual(nein.route("Zotero ato pandoc", explain=True)["reason"], "clarify")
+        self.assertEqual(nein.route("cek kode ini aman ga?")["owner"], "Veritas")
+
+    def test_scope_and_choices(self):
+        self.assertEqual(nein.route("Tolong jangan periksa keamanan cukup bantu mengembangkan kode")["owner"], "Forge")
+        self.assertEqual(nein.route("Zotero/Pandoc", explain=True)["reason"], "clarify")
+        self.assertEqual(nein.route("cek keamanan atau verifikasi hasil", explain=True)["reason"], "clarify")
+        self.assertEqual(nein.route("Buat PPT jangan HTML", explain=True)["reason"], "format")
+        self.assertNotIn("options", nein.route("Buat PPT jangan HTML", explain=True))
+        self.assertEqual(nein.route("Apa istilah untuk gerakan saat halaman di-scroll?")["skill"], "animation-vocabulary")
+
     def test_cli(self):
         out = subprocess.check_output([sys.executable, "-I", "-B", ROOT / "nein.py",
                                        "Zotero atau Pandoc?", "--explain"])

@@ -42,7 +42,8 @@ def single(request):
         steps.append(dict(skill=name, source="core", role=result["owner"], required=False,
                           requires=[], explanation=result["explanation"], decision=result))
     else:
-        issues.append(dict(stage=1, reason=result["reason"], options=result.get("options", [])))
+        issues.append(dict(stage=1, reason=result["reason"], options=result.get("options", []),
+                           suggestions=result.get("suggestions", []), excluded=result.get("excluded", [])))
     return dict(status="ready" if name else "clarify", steps=steps, issues=issues,
                 executed=False, decision=result)
 
@@ -92,11 +93,14 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Host") != self.server.host:
             return self.reply(403)
         files = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
-                 "/app.css": ("app.css", "text/css")}
+                 "/locale.js": ("locale.js", "text/javascript"), "/app.css": ("app.css", "text/css")}
         if self.path not in files:
             return self.reply(404)
         name, mime = files[self.path]
-        self.reply(200, resource("ui/" + name), mime)
+        data = resource("ui/" + name)
+        if name == "index.html" and self.server.language:
+            data = data.replace(b'<html ', b'<html data-language="' + self.server.language.encode() + b'" ', 1)
+        self.reply(200, data, mime)
 
     def do_POST(self):
         if (self.headers.get("Host") != self.server.host or
@@ -112,10 +116,25 @@ class Handler(BaseHTTPRequestHandler):
             args = json.loads(self.rfile.read(size))
             if self.path == "/catalog" and args == {}:
                 data = self.server.catalog
-            elif (self.path in ("/plan", "/single") and isinstance(args, dict) and set(args) == {"request"}
+            elif self.path == "/feedback" and self.server.engine and isinstance(args, dict):
+                if args == {"clear": True}:
+                    data = {"count": self.server.engine.feedback(None, None)}
+                elif set(args) == {"request", "single", "choice"} and type(args["single"]) is bool and all(
+                        isinstance(args[k], str) for k in ("request", "choice")):
+                    from semantic import memory_key
+                    data = {"count": self.server.engine.feedback(memory_key(args["request"], args["single"]), args["choice"])}
+                else:
+                    return self.reply(400)
+            elif (self.path in ("/plan", "/single") and isinstance(args, dict)
+                  and set(args) in ({"request"}, {"request", "mode"})
+                  and args.get("mode", "core") in ("core", "semantic", "intelligent")
                   and isinstance(args["request"], str)):
                 data = (single(args["request"]) if self.path == "/single"
                         else inspect_plan(args["request"], self.server.packages))
+                if args.get("mode","core") != "core":
+                    if not self.server.engine or args["mode"] not in self.server.catalog["modes"]:
+                        return self.reply(400)
+                    self.server.engine.enhance(args["request"], data, args["mode"], self.path == "/single", self.server.packages)
             else:
                 return self.reply(400)
         except (ValueError, RecursionError):
@@ -123,21 +142,32 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, json.dumps(data).encode())
 
 
-def server(collection=None):
+def server(collection=None, language=None, models=None, allow_qwen=False):
+    if language not in (None, "id", "en"):
+        raise ValueError("Unsupported language")
     packages = nein.adaptive.discover(collection) if collection else {}
     cases = json.loads(resource("independent.json"))
-    catalog = dict(version=nein.VERSION, skills=registry(packages),
+    conversation = json.loads(resource("indonesian.json"))
+    catalog = dict(labels=nein.language_rules.LABELS, conversation=dict(cases=conversation, report=evaluate.evaluate(conversation)),
+                   version=nein.VERSION, sequence=studio.SEQUENCE.pattern, skills=registry(packages),
                    report=evaluate.evaluate(cases), cases=cases)
     http = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     http.host = "127.0.0.1:" + str(http.server_port)
     http.token = secrets.token_urlsafe(32)
+    http.language = language
+    http.engine = None
+    catalog["modes"] = ["core"]
+    if models is not None:
+        from semantic import Engine
+        http.engine = Engine(models, catalog["skills"], allow_qwen)
+        catalog["modes"].extend(http.engine.modes())
     http.catalog = catalog
     http.packages = packages
     return http
 
 
-def launch(collection=None, open_browser=True):
-    with server(collection) as http:
+def launch(collection=None, open_browser=True, language=None, models=None, allow_qwen=False):
+    with server(collection, language, models, allow_qwen) as http:
         url = "http://" + http.host + "/#" + http.token
         print("Local playground (keep this link private, Ctrl+C to stop):", url, flush=True)
         if open_browser:

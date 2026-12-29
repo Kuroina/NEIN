@@ -12,7 +12,14 @@ import nein
 
 FILES = {"skill.json", "SKILL.md", "LICENSE"}
 ID = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)+")
-SEQUENCE = re.compile(r"\s*(?:;|->|\b(?:then|lalu|kemudian)\b)\s*", re.I)
+# Shared with Studio for replacing a single ambiguous stage. "Error terus"
+# describes repetition, so only split "terus" before an action verb.
+SEQUENCE = re.compile(
+    r"\s*(?:;|->|\b(?:then|kemudian|(?<!minggu )(?<!bulan )(?<!tahun )(?<!hari )(?<!jam )lalu|"
+    r"(?:habis|abis|setelah|sesudah)\s+itu|selanjutnya(?=,?\s+\w)|"
+    r"(?:trus|terus|trs)(?=,?\s+(?:cek|bantu|cari|susun|bikin|buat|atur|uji|tes|periksa|"
+    r"verifikasi|review|debug|ubah|konversi|audit|ringkas|rangkum|render|jangan|jgn|"
+    r"pakai|pake|lanjut|banding|benerin|perbaiki|coba|tolong|pilih|pindah)\w*\b))\b,?)\s*", re.I)
 
 
 def require(condition, message):
@@ -107,14 +114,19 @@ def hits(text, packages):
         for term in [name, *m["triggers"]])]
 
 
-def choose(text, packages):
+def resolve(text, packages):
     positive, _ = nein.split_scope(text)
     core = nein.route(text, explain=True)
     custom = hits(positive, packages)
-    if not custom:
-        return core["skill"], core.get("options", [])
+    if not custom or core["reason"] == "format":
+        return core["skill"], core.get("options", []), core["reason"]
     options = list(dict.fromkeys(custom + (core.get("options") or ([core["skill"]] if core["skill"] else []))))
-    return (options[0], []) if len(options) == 1 else (None, options)
+    return (options[0], [], "package_trigger") if len(options) == 1 else (None, options, "clarify")
+
+
+def choose(text, packages):
+    name, options, _ = resolve(text, packages)
+    return name, options
 
 
 def load(folders):
@@ -156,28 +168,51 @@ def expand(name, packages, stack, ordered):
 
 def compose(request, packages):
     require(isinstance(request, str) and 1 <= len(request) <= 4000, "Expected 1-4000 characters")
-    parts = SEQUENCE.split(request)
+    parts = [request] if nein.PAUSE.search(request) else SEQUENCE.split(request)
     require(len(parts) <= 12 and all(x.strip() for x in parts), "Expected 1-12 nonempty stages")
-    ordered, issues, excluded, requested = [], [], set(), []
+    issues, excluded, matches = [], set(), []
     for index, part in enumerate(parts, 1):
         positive, negative = nein.split_scope(part)
-        excluded.update(hits(negative, packages) + nein.identifiers(negative) + list(nein.signals(negative)))
+        denied = set(hits(negative, packages) + nein.identifiers(negative) + list(nein.signals(negative)))
+        excluded.update(denied)
         if not positive and negative:
             continue
-        name, options = choose(part, packages)
-        if not name:
-            issues.append({"stage": index, "reason": "clarify" if options else "no_match", "options": options})
-        else:
-            requested.append(name)
-            expand(name, packages, [], ordered)
-    for name in sorted(excluded.intersection(ordered)):
-        issues.append({"reason": "excluded", "skill": name})
+        name, options, reason = resolve(part, packages)
+        if name:
+            matches.append((index, name))
+            continue
+        issue = {"stage": index, "reason": reason, "options": options}
+        if denied:
+            issue["excluded"] = sorted(denied)
+        if reason == "no_match":
+            previous = matches[-1][1] if matches else None
+            issue["suggestions"] = nein.language_rules.suggest(positive, previous)
+        issues.append(issue)
+
+    # Validate each dependency chain before adding any of it to the preview.
+    # A later exclusion can invalidate an earlier step, never unrelated chains.
+    for issue in issues:
+        for key in ("options", "suggestions"):
+            if key in issue:
+                issue[key] = [name for name in issue[key] if name not in excluded]
+    ordered, requested = {}, set()
+    for index, name in matches:
+        chain = []
+        expand(name, packages, [], chain)
+        blocked = excluded.intersection(chain)
+        if blocked:
+            for dep in sorted(blocked):
+                issues.append({"stage": index, "reason": "excluded", "skill": dep, "options": []})
+            continue
+        requested.add(name)
+        for dep in chain:
+            ordered.setdefault(dep, index)
+    issues.sort(key=lambda item: item["stage"])
     steps = []
-    if not issues:
-        for name in ordered:
-            steps.append({"skill": name, "source": "package" if name in packages else "core",
-                          "role": nein.OWNERS.get(name, "contributor"), "required": name not in requested,
-                          "requires": packages.get(name, {}).get("requires", [])})
+    for name, index in ordered.items():
+        steps.append({"skill": name, "stage": index, "source": "package" if name in packages else "core",
+                      "role": nein.OWNERS.get(name, "contributor"), "required": name not in requested,
+                      "requires": packages.get(name, {}).get("requires", [])})
     return {"status": "clarify" if issues else "ready" if steps else "empty",
             "steps": steps, "issues": issues, "executed": False}
 

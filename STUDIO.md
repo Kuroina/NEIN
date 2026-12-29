@@ -43,7 +43,7 @@ The validator checks consistency. Review copyright ownership, third-party attrib
 
 ## Compose and inspect
 
-Separate up to twelve stages with `then`, `lalu`, `kemudian`, `->` or a semicolon. Use explicit stages for ordering. Repeat `--package` for up to 24 local packages. NEIN uses the existing router within each stage, expands prerequisites depth-first and includes each skill once. Exclusions apply across the plan. Unknown stages, ambiguous alternatives and excluded prerequisites return `clarify` and no executable sequence. Exclusions alone return `empty`.
+Separate up to twelve stages with `then`, `lalu`, `kemudian`, `->` or a semicolon. Use explicit stages for ordering. Repeat `--package` for up to 24 local packages. NEIN uses the existing router within each stage, expands prerequisites depth-first and includes each skill once. Exclusions apply across the plan. Unknown stages, ambiguous alternatives and excluded prerequisites return `clarify`. The `steps` array can contain a partial preview of resolved stages. Always check `status` before consuming a plan. The one-based `stage` field ties each step or issue to the original request. A blocked dependency excludes its dependent chain. Shared prerequisites appear only once. No plan executes tools. Exclusions alone return `empty`.
 
 The Python API works from a trusted checkout with the project root on the import path.
 

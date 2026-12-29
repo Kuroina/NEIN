@@ -1,5 +1,36 @@
 # Routing evaluation
 
+## E5 proposal calibration (0.9.0)
+
+| Synthetic set | Earlier proposals | Calibrated proposals | Top three, both versions |
+| --- | ---: | ---: | ---: |
+| Development | 193/200 | 195/200 | 171/179 |
+| Known paraphrases | 31/50 | 40/50 | 35/36 |
+| [Fresh probes](semantic_holdout.json), first pass | 34/60 | 39/60 | 39/44 |
+
+Scores assume the user accepts the primary proposal when available. The shortlist stayed the same. The decision to offer a candidate changed. The 50 known cases went from two incorrect selections to zero. Both versions made three incorrect selections on the fresh set. The same author froze those 60 synthetic probes before this calibration. They cannot establish real-world accuracy.
+
+Both first runs counted a parser error as a failure. After fixing a trailing Indonesian sequence marker, replay reached 40/60, including 12/12 controls and 4/4 workflows. Treat that replay as regression coverage. Run `python -I -B semantic_eval.py PATH_TO_MODELS --holdout` and inspect `fallbacks`. Resource limits can cause Core to take over and change scores.
+
+## Earlier local semantic preview · 0.9.0
+
+See [the CPU evaluation](SEMANTIC.md#evaluation). With no saved corrections and Qwen disabled, the local comparison produced these results.
+
+| Synthetic set | Core | Previous preview with proposals | Refined preview with proposals | Top-three recall before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Development | 152/200 | 158/200 | 193/200 | 146/179 → 171/179 |
+| Additional paraphrases | 16/50 | 21/50 | 31/50 | 29/36 → 35/36 |
+
+The proposed result counts the plan obtained if the primary replacement is accepted, otherwise the Core result. Top-three recall includes only single-target requests actually ranked. Explicit IDs and protected requests may bypass ranking. The refined preview matched 10/10 and 4/4 workflows respectively. No control received an unwanted proposal on either set (10 and 6 controls). The 50 additional prompts were written and frozen before tuning. They were authored by the same developer, not an external evaluator. These results describe synthetic routing, not execution or production accuracy.
+
+## Conversational Indonesian · 0.8.0
+
+Run `python -I -B evaluate.py --indonesian --check` for 33 casual requests, 12 mixed or contextual requests and 15 abstention or ambiguity controls. The 60 [development cases](indonesian.json) scored 13/60 before tuning and 60/60 after tuning. The check counts the selected skill or a null result. Separate unit tests cover exclusions, clarification reasons and stage order.
+
+The first local 0.8.0 preview scored 34/40. After expanding English intent recognition the unchanged snapshot scores 40/40, with ten exact decisions per group. The six English misses informed development. This is regression coverage on known examples.
+
+Run `python -I -B test_paraphrases.py` for 16 separate synthetic probes. They cover alternate wording, partial language changes, format confirmation, exclusions and pauses. They were written by the same developer before implementing the new rules and are now visible regression fixtures. They are not a blind evaluation. No score here estimates accuracy on real conversations or task execution.
+
 ## Independent routing snapshot · 0.7.0
 
 A separate AI author received the public skill catalog and guide descriptions, with instructions to avoid router code, prior tests and predictions. The [40 synthetic requests](independent.json) were [committed before scoring](https://github.com/Kuroina/NEIN/commit/c3ee495). No prompt matches a previous labeled request or original regression after case folding. The routing rules were held at v0.6.0. Independence here refers to case authorship and separation from implementation. There was no external human adjudication or production traffic.
@@ -14,11 +45,11 @@ A separate AI author received the public skill catalog and guide descriptions, w
 
 Ten of 30 positive requests received the intended skill. Eight of ten controls correctly received none. This small synthetic sample exposes gaps in phrase coverage. It cannot establish overall user accuracy. The 30/30 score below covers previously seen cases.
 
-Run `python -I -B evaluate.py --independent --check`. CI checks the 40-case count, an 18-decision floor and ceilings of two wrong and two unwanted selections. Passing CI means preserving this baseline. After release these cases become regression fixtures. Use a new unseen set to evaluate future changes.
+Run `python -I -B evaluate.py --independent --check`. The 0.8.0 regression check requires 40/40 on this fixed set. Use a new unseen set to evaluate future changes.
 
 Run `python -I -B dashboard.py --html benchmarks.html` and open the file locally. The JSON output without `--html` includes one-based error IDs. The eight workflow cases check ordered steps or abstention separately from routing. CI runs these checks alongside the thresholds below.
 
-[Historical counts](history.json) use each tagged router from v0.1.0 through v0.6.0 with the identical development and challenge labels. For v0.1.0 use the evaluator from v0.2.0. The newest column of results is computed from the checkout each time. The portable file includes only the independent snapshot for Studio.
+[Historical counts](history.json) use each tagged router from v0.1.0 through v0.6.0 with the identical development and challenge labels. For v0.1.0 use the evaluator from v0.2.0. The newest column of results is computed from the checkout each time. Studio includes the 40-case snapshot and 60 Indonesian development examples.
 
 ## Adaptive routing in 0.6.0
 

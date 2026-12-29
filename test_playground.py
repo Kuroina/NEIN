@@ -9,6 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import playground
+import studio
 import nein
 import benchmark
 
@@ -43,6 +44,8 @@ class PlaygroundTests(unittest.TestCase):
     def test_assets(self):
         self.assertIn(b"NEIN Studio", self.request("/"))
         self.assertIn(b"/plan", self.request("/app.js"))
+        self.assertIn(b"translations", self.request("/locale.js"))
+        self.assertRaises(ValueError, playground.server, language="unknown")
         self.assertIn(b"@media", self.request("/app.css"))
         self.request("/LICENSE", status=404)
 
@@ -77,6 +80,80 @@ class PlaygroundTests(unittest.TestCase):
         self.assertEqual(result["steps"][0]["decision"]["reason"], "phrase_length")
         self.assertFalse(self.request("/plan", '{"request":"debug or pandoc"}')["steps"])
         self.assertFalse(self.request("/plan", '{"request":"skip verification-before-completion; draft release notes"}')["steps"])
+
+    def test_manual_workflows(self):
+        dev, diag = "nein-software-delivery", "diagnosing-bugs"
+        check, security = "verification-before-completion", "nein-defensive-code-review"
+        lessons, deck = "nein-learning-from-sources", "guizang-ppt-local"
+        for prompt, expected in [
+            ("Webku error pas login, cariin penyebabnya terus cek lagi setelah diperbaiki", [diag, check]),
+            ("Cari penyebab bug lalu verifikasi hasil perbaikannya", [diag, check]),
+            ("Ringkas catatan kuliah lalu buat slide presentasi", [lessons, deck]),
+            ("bantu aku benerin kodingan lalu cek keamanan lalu verifikasi hasil", [dev, security, check]),
+            ("diagnosing-bugs lalu verification-before-completion", [diag, check]),
+            ("Find the cause of the login bug, then verify the fix", [diag, check]),
+            ("Buat website portofolio lalu cek keamanannya", [dev, security]),
+            ("Jangan periksa keamanan, cukup bantu mengembangkan kode", [dev]),
+            ("bantu aku benerin kodingan, jangan cek keamanan", [dev]),
+            ("cek keamanan dulu lalu bantu aku benerin kodingan", [security, dev]),
+            ("rangkum catetan kuliah gue abis itu cek DOI", [lessons, "publication-writing-intelligence"]),
+            ("bantu aku benerin kodingan trus cek keamanannya", [dev, security]),
+            ("bantu aku benerin kodingan terus cek keamanan", [dev, security]),
+        ]:
+            with self.subTest(prompt=prompt):
+                plan = playground.inspect_plan(prompt, {})
+                self.assertEqual(plan["status"], "ready")
+                self.assertFalse(plan["executed"])
+                self.assertEqual([s["skill"] for s in plan["steps"]], expected)
+
+    def test_manual_intent(self):
+        for prompt, name in [
+            ("Buat website portofolio sederhana", "nein-software-delivery"),
+            ("Buat website portofolio dengan HTML/CSS", "nein-software-delivery"),
+            ("Buat presentasi HTML untuk tugas kuliah", "guizang-ppt-local"),
+            ("Bantu aku latihan probabilitas kondisional dengan soal satu per satu dan petunjuk", "socratic-tutor"),
+            ("Cek apakah setiap klaim dalam esai saya didukung sumber yang dikutip", "publication-writing-intelligence"),
+            ("Rancang desain antarmuka aplikasi belajar yang mudah digunakan", "nein-design-and-motion"),
+        ]:
+            with self.subTest(prompt=prompt):
+                r = playground.single(prompt)
+                self.assertEqual(r["decision"]["skill"], name)
+                self.assertFalse(r["executed"])
+                self.assertNotEqual(r["decision"]["reason"], "first_mention")
+
+    def test_display_names(self):
+        labels = self.server.catalog["labels"]
+        self.assertEqual(set(labels), set(nein.OWNERS))
+        for key, (name, _) in labels.items():
+            for label in (name, key.removeprefix("nein-").replace("-", " ").capitalize()):
+                with self.subTest(label=label):
+                    self.assertEqual(playground.single(label)["decision"]["skill"], key)
+                    self.assertEqual(studio.compose(label, {})["steps"][0]["skill"], key)
+
+    def test_format_confirmation(self):
+        for prompt in ("Buat slide PPT tentang perubahan iklim", "Buat PPT untuk tugas kuliah tentang perubahan iklim",
+                       "Make a PowerPoint deck", "Export .pptx", "Bikin pptx untuk tugas"):
+            for result in (playground.single(prompt), playground.inspect_plan(prompt, {})):
+                self.assertEqual(result["status"], "clarify")
+                self.assertFalse(result["steps"])
+                self.assertEqual(result["issues"][0]["reason"], "format")
+                self.assertEqual(result["issues"][0]["options"], ["guizang-ppt-local"])
+        self.assertEqual(nein.route("ubah ppt ke markdown")["skill"], "markitdown-local")
+
+    def test_partial_drafts(self):
+        for middle in ("cek lagi ya", "Zotero atau Pandoc", "buat ppt", "unknown confidential"):
+            plan = playground.inspect_plan("debug lalu "+middle+" lalu cek DOI", {})
+            self.assertEqual(plan["status"], "clarify")
+            self.assertFalse(plan["executed"])
+            self.assertEqual([s["stage"] for s in plan["steps"]], [1, 3])
+            self.assertEqual(plan["issues"][0]["stage"], 2)
+            self.assertNotIn("confidential", str(plan))
+            if middle.startswith("cek"):
+                self.assertIn("verification-before-completion", plan["issues"][0]["suggestions"])
+        blocked = playground.inspect_plan("debug lalu skip verification-before-completion; draft release notes",
+                                          self.server.packages)
+        self.assertEqual([s["skill"] for s in blocked["steps"]], ["nein-software-delivery"])
+        self.assertEqual(blocked["status"], "clarify")
 
     def test_independent(self):
         data = self.server.catalog

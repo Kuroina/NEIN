@@ -5,6 +5,9 @@ from pathlib import Path
 import tempfile
 
 REASONS = {
+    "format": "This integration plans slides and exports HTML only. Use HTML instead of PowerPoint?",
+    "display_name": "The request matches a skill name in the catalog.",
+    "intent": "The action and its context identify this skill.",
     "blocked_prerequisite": "A required skill was excluded. Review the prerequisites.",
     "no_match": "No active rule matched. Describe a specific task.",
     "excluded": "Only excluded signals remain.",
@@ -23,7 +26,7 @@ REASONS = {
 
 def evidence(reason, matches):
     words = matches[0]["words"] if matches else 0
-    score = {"explicit_id": 100, "preferred_option": 95, "comparison": 90, "task_intent": 90,
+    score = {"explicit_id": 100, "display_name": 95, "intent": 90, "preferred_option": 95, "comparison": 90, "task_intent": 90,
              "preferred_tie": 85, "local_feedback": 75, "first_mention": 50,
              "package_trigger": 80, "phrase_length": 85 if words > 1 else 65}.get(reason, 0)
     return {"score": score, "band": "high" if score >= 80 else "medium" if score >= 60 else

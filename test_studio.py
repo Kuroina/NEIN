@@ -108,10 +108,27 @@ class StudioTests(unittest.TestCase):
         packages = studio.load([self.folder])
         for request in ("plant inventory atau pandoc", "pandoc; unknown", "zotero or pandoc"):
             plan = studio.compose(request, packages)
-            self.assertEqual(plan["steps"], [])
+            self.assertEqual([s["skill"] for s in plan["steps"]], ["pandoc-local"] if request == "pandoc; unknown" else [])
             self.assertEqual(plan["status"], "clarify")
         self.assertNotIn("confidential", str(studio.compose("plant inventory confidential", packages)))
         self.assertIsNone(nein.route("plant inventory")["skill"])
+
+    def test_informal_workflows(self):
+        for sep in ("abis itu", "habis itu", "setelah itu", "terus", "trus", "trs", "terus,"):
+            result = studio.compose(f"benerin kode {sep} cek DOI", {})
+            self.assertEqual([s["role"] for s in result["steps"]], ["Forge", "Kepler"])
+        self.assertEqual(len(studio.compose("app gue crash terus", {})["steps"]), 1)
+        self.assertEqual(len(studio.compose("cek DOI minggu lalu", {})["steps"]), 1)
+        self.assertFalse(studio.compose("debug lalu cek DOI, tunggu dulu", {})["steps"])
+        self.assertEqual(studio.compose("debug abis itu zotero ato pandoc", {})["issues"][0]["stage"], 2)
+
+    def test_terminal_modifier(self):
+        for prompt in ("tolong putar lagu selanjutnya","tinjau agenda selanjutnya.", "cek DOI berikutnya"):
+            self.assertEqual(studio.SEQUENCE.split(prompt), [prompt])
+            self.assertFalse(studio.compose(prompt, {})["executed"])
+        for sep in ("selanjutnya","selanjutnya,"):
+            plan = studio.compose(f"debug {sep} cek DOI", {})
+            self.assertEqual([s["role"] for s in plan["steps"]], ["Forge", "Kepler"])
 
     def test_limits(self):
         for request in ("", "a"*4001, "debug then", "debug;"*12+"debug"):

@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.9.0 (source preview)
+
+- Calibrate suggestions using the existing bilingual vectors and term evidence. Keep ambiguous choices explicit and include 60 additional routing checks.
+
+- Refine E5 ranking with compact bilingual intent profiles and capped term weights. Reuse the catalog matrix between requests and add 50 separate synthetic paraphrases.
+
+- Add optional E5 suggestions, validated workflow proposals, score explanations and opt-in local corrections.
+- Keep the standard-library Core as the default and release E5 after 40 seconds of inactivity.
+- Add 200 synthetic routing probes. The experimental Qwen adapter is disabled by default. Live GPU validation remains incomplete.
+
+## 0.8.0 (included in 0.9.0)
+
+- Switch Studio between Indonesian and English. Select a starting language with `--playground --language id` or use the browser default.
+- Recognize conversational Indonesian, mixed-language tasks, exclusions and pauses. Treat “terus” as a separator before task verbs.
+- Replay 60 Indonesian development cases separately from the 40-case snapshot. The latter scores 40/40 after tuning on known examples.
+- Recognize bilingual catalog names and task intent. Retain matched stages as a draft when a stage needs clarification.
+- Ask before substituting HTML for PowerPoint. The slide integration exports HTML only.
+- Check custom packages for trigger conflicts with the expanded built-in vocabulary.
+
+## 0.7.1 (included in 0.9.0)
+
+- Navigate Studio with keyboard search, a role graph and a responsive workspace.
+- Inspect numbered workflow steps, adjust the canvas and review the benchmark outcome distribution.
+
 ## 0.7.0
 
 - Open a local playground from the portable CLI or source with `--playground`.

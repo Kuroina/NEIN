@@ -8,6 +8,10 @@
 
 [Download](https://github.com/Kuroina/NEIN/releases/latest) · [Build a skill](STUDIO.md) · [36 skills](SKILLS.md) · [9 integrations](INTEGRATIONS.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
+## Try the 0.9.0 source preview
+
+Run `python -I -B nein.py --playground --language id` from this checkout for bilingual Studio. Core starts without model weights. [Enable local E5 suggestions](SEMANTIC.md) to compare candidates and confirm a proposed workflow. See [evaluation results and limitations](EVALUATION.md). The stable download below may predate these features.
+
 ## Open NEIN Studio
 
 [Download nein.pyz](https://github.com/Kuroina/NEIN/releases/latest) and run it with Python 3.10 or newer.
@@ -20,7 +24,9 @@ Inspect a routing decision, search 36 guides, or visualize a multi-step plan. Se
 
 [![NEIN Studio with the optional release brief example loaded](ui/preview.png)](PLAYGROUND.md)
 
-[Playground guide](PLAYGROUND.md) · [Add local packages](STUDIO.md) · [Inspect benchmark cases](EVALUATION.md)
+In the bilingual source preview, try `benerin kode abis itu cek keamanan`.
+
+[Optional local semantic routing](SEMANTIC.md) · [Playground guide](PLAYGROUND.md) · [Add local packages](STUDIO.md) · [Inspect benchmark cases](EVALUATION.md)
 
 ## Adaptive Intelligence Engine
 

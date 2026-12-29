@@ -3,57 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101215">
 <meta name="page-type" content="software"><meta name="site-kind" content="software">
-<title>NEIN Studio</title>
+<title>Playground · NEIN Studio</title>
 <link rel="stylesheet" href="/app.css">
+<script defer src="/locale.js"></script>
 <script defer src="/app.js"></script>
 </head>
 <body>
-<header><div class="wrap top">
-<div class="brand"><svg viewBox="0 0 40 32" aria-hidden="true"><path fill="currentColor" d="M0 30 8 2h7L7 30zm11 0 7-26 9 13 4-15h8l-8 28h-6l-7-11-3 11z"/></svg>NEIN <span>Studio</span></div>
-<nav aria-label="Workspace">
-<button data-page="play" aria-pressed="true"><i data-icon="play"></i>Playground</button>
-<button data-page="registry"><i data-icon="grid"></i>Registry</button>
+<a href="#main" class="skip" id="skip">Skip to workspace</a>
+<header>
+<div class="brand"><svg viewBox="0 0 38 34" aria-hidden="true"><path d="M3 31V5Q3 2 6 5L27 29Q30 32 30 29V3M9 31V15M14 5L24 16M36 3V31" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3.3"/></svg>NEIN <span>Studio</span></div>
+<select id="language" aria-label="Bahasa / Language" title="Bahasa / Language"><option value="id" lang="id">ID</option><option value="en" lang="en">EN</option></select>
+<button id="menu" aria-expanded="false" aria-controls="nav"><i data-icon="menu"></i>Menu</button>
+<nav id="nav" aria-label="Studio">
+<button id="commands" aria-haspopup="dialog"><i data-icon="search"></i>Search<kbd>Ctrl K</kbd></button>
+<div class="sectionLabel">Workspace</div>
+<button data-page="overview"><i data-icon="home"></i>Overview</button>
+<button data-page="play" aria-pressed="true"><i data-icon="prompt"></i>Playground</button>
+<button data-page="network"><i data-icon="mesh"></i>Neural graph</button>
+<button data-page="registry"><i data-icon="grid"></i>Skill registry</button>
+<button data-page="board"><i data-icon="flow"></i>Workflow canvas</button>
+<div class="sectionLabel">Evaluation</div>
 <button data-page="bench"><i data-icon="bars"></i>Benchmarks</button>
+<div class="spacer"></div>
+<button data-page="settings"><i data-icon="settings"></i>Settings</button>
+<div class="status"><b></b>Local session <code id="version"></code></div>
 </nav>
-<div class="status"><b></b> Local <code id="version"></code></div>
-</div></header>
-<main class="wrap">
-<p role="alert" id="error" hidden></p>
+</header>
+<main id="main" tabindex="-1">
+<div id="loading" role="status">Loading local skills…</div>
+<div id="error" role="alert" hidden></div>
+<div id="workspace" class="wrap" hidden>
 <section id="play">
-<div class="title"><div><h1>Routing playground</h1><p>Explore how NEIN maps a request to skills. No tools run.</p></div>
-<button id="download" class="subtle" disabled><i data-icon="down"></i>Export JSON</button></div>
-<div class="work">
-<div class="input panel">
-<div class="strip"><label for="request"><i data-icon="prompt"></i>Request</label><button id="clear">Clear</button></div>
-<div class="pad">
-<div class="compose"><div class="tabs mode"><button id="multi" aria-pressed="true">Workflow</button><button id="single">Single skill</button></div>
-<div class="editor"><textarea maxlength="4000" id="request" spellcheck="false" placeholder="Describe a task in English or Indonesian"></textarea>
-<div class="line"><small id="hint">Separate steps with then or lalu</small><small id="count"></small></div></div>
+<div class="title"><h1>Playground</h1><div class="tabs mode"><button id="multi" aria-pressed="true">Workflow</button><button id="single">Single skill</button></div></div>
+<div id="engineBar" hidden><label for="engine">Router</label>
+<select id="engine"><option value="core">Core</option><option value="semantic">Semantic · E5</option><option value="intelligent">Intelligent · E5 + Qwen</option></select>
+<span id="engineHint"></span></div>
+<div class="input">
+<div class="prompt"><label for="request"><i data-icon="prompt"></i><span class="sr">Request</span></label>
+<textarea rows="2" maxlength="4000" id="request" name="request" autocomplete="off" spellcheck="false" placeholder="Try “debug then cek keamanan”…" aria-describedby="hint"></textarea>
+<button id="clear" aria-label="Clear request" title="Clear request"><i data-icon="close"></i></button></div>
+<div class="line actions"><span id="hint">Separate steps with then or lalu</span><small id="count"></small>
 <button class="primary" id="run"><i data-icon="play"></i><span id="action">Build workflow</span><kbd>Ctrl ↵</kbd></button></div>
-<h3>Try an example</h3><div id="examples"></div>
-</div></div>
-<div class="panel output">
-<div class="strip"><h2><i data-icon="flow"></i>Workflow</h2><div class="tabs"><button id="graph" aria-pressed="true">Flow</button><button id="raw">JSON</button></div></div>
-<div id="canvas"><div class="line"><span id="state" role="status"></span><small id="steps"></small></div><div id="nodes"></div></div>
-<div id="inspector"></div><pre id="json" hidden></pre>
-</div></div>
+</div>
+<div class="presets"><span>Examples</span><div id="examples"></div></div>
 </section>
+<section id="board" hidden><div class="title"><h1>Workflow canvas</h1><button id="back"><i data-icon="prompt"></i>Edit request</button></div></section>
+<div class="output panel" role="region" aria-labelledby="routeTitle">
+<div class="strip"><h2 id="routeTitle">Routing path</h2><span id="steps"></span>
+<div class="tabs"><button id="graph" aria-pressed="true">Flow</button><button id="raw">JSON</button></div>
+<button id="download" aria-label="Export JSON" title="Export JSON" disabled><i data-icon="down"></i><span>Export</span></button></div>
+<div id="evidence" hidden></div>
+<div id="issues" class="message" role="status" hidden></div>
+<div id="canvas">
+<div class="line tools"><span id="state" role="status"></span><div class="controls" id="controls">
+<button id="minus" aria-label="Zoom out">−</button><button id="fit" title="Reset layout" aria-label="Reset layout">100%</button><button id="plus" aria-label="Zoom in">+</button>
+<button id="expand" aria-label="Open workflow canvas" title="Open workflow canvas"><i data-icon="expand"></i></button></div></div>
+<div id="nodes" tabindex="0" aria-label="Workflow. Drag to pan or use arrow keys."></div>
+</div>
+<div id="jump" hidden><button id="prev">← Previous</button><span id="current"></span><button id="next">Next →</button></div>
+<div id="inspector"></div><pre id="json" tabindex="0" hidden></pre>
+</div>
+<section id="overview" hidden><div class="title"><h1>Overview</h1></div>
+<div class="summary"><div><h2>Local skill network</h2><p id="summary"></p><button class="primary" id="explore">Explore graph</button></div><div id="mini"></div></div>
+<h2>Workspace</h2><div id="quick"></div></section>
+<section id="network" hidden><div class="title"><h1>Neural graph</h1><select id="cluster" aria-label="Highlight role"><option value="">All roles</option></select></div>
+<p>Each branch groups skills by role. Select a point to read its guide.</p>
+<div id="map"></div><div id="legend"></div><div id="networkList"></div></section>
 <section id="registry" hidden>
-<div class="title"><div><h1>Skill registry</h1><p>Inspect built-in guides and validated local packages before planning.</p></div></div>
-<div class="filters"><input id="search" type="search" placeholder="Search skills, roles or descriptions" aria-label="Search skills">
+<div class="title"><h1>Skill registry</h1><span id="found" role="status"></span></div>
+<div class="filters"><input id="search" type="search" name="skill" autocomplete="off" placeholder="Search by name, role or description…" aria-label="Search skills">
 <select id="role" aria-label="Filter by role"><option value="">All roles</option></select>
-<select id="source" aria-label="Filter by source"><option value="">All sources</option><option>Built-in</option><option>Local</option></select>
-<span id="found" role="status"></span></div>
+<select id="source" aria-label="Filter by source"><option value="">All sources</option><option>Built-in</option><option>Local</option></select></div>
 <div id="cards"></div>
 </section>
 <section id="bench" hidden>
-<div class="title"><div><h1>Independent benchmark</h1><p>40 synthetic cases written separately from router development. Built-in skills only.</p></div></div>
-<div id="metrics" class="panel"></div>
+<div class="title"><h1>Benchmarks</h1><select id="suite" aria-label="Test set">
+<option value="independent">Independent snapshot</option><option value="conversation">Everyday Indonesian</option></select></div>
+<p id="scope"></p>
+<div id="metrics"></div><div id="distribution" aria-hidden="true"></div>
 <div class="filters"><select id="group" aria-label="Filter group"><option value="">All groups</option></select><select id="outcome" aria-label="Filter outcome"><option value="">All outcomes</option><option>Correct</option><option>Missed</option><option>Wrong</option><option>Unwanted</option></select><span id="shown" role="status"></span></div>
-<div id="cases" class="panel"></div>
+<div id="cases"></div>
 </section>
-<footer><span>NEIN <span id="total"></span></span><span>Loopback only · No prompt history</span></footer>
-</main>
-<dialog id="modal"><div class="strip"><h2 id="guideTitle"></h2><button id="close" aria-label="Close guide">Close</button></div><div class="pad"><div id="meta"></div><pre id="guide"></pre><button class="primary" id="use">Use in playground</button></div></dialog>
+<section id="settings" hidden><div class="title"><h1>Settings</h1></div>
+<h2>Workspace preferences</h2><p>Changes last until you reload this tab.</p>
+<label class="setting"><input type="checkbox" id="reduce" name="reduce">Reduce motion</label>
+<label class="setting"><input type="checkbox" id="dots" name="grid" checked>Show canvas grid</label>
+<label class="setting"><input type="checkbox" id="compact" name="density">Compact registry</label>
+<h2>Keyboard shortcuts</h2><div class="setting">Open commands <kbd>Ctrl / ⌘ K</kbd></div><div class="setting">Build from editor <kbd>Ctrl / ⌘ Enter</kbd></div>
+<div class="setting">Pan focused canvas <kbd>Arrow keys</kbd></div><div class="setting">Move focused node <kbd>Shift + arrows</kbd></div>
+<div id="memoryControls" hidden><h2>Local preferences</h2>
+<p>Only saved corrections persist. A fingerprint of each phrase and its skill ID stay on this device.</p>
+<button id="forget">Clear saved corrections</button><span role="status" id="forgot"></span></div>
+<h2>Local processing</h2><p>Studio plans steps without running them. Close the server with Ctrl+C in your terminal. Keep the session link private.</p></section>
+<footer><span id="total"></span><span>Planning only · No tools run</span></footer>
+</div></main>
+<dialog id="modal" aria-labelledby="guideTitle"><div class="strip"><h2 id="guideTitle"></h2><button id="close" aria-label="Close guide">Close</button></div><div class="pad"><div id="meta"></div><p id="guideSummary"></p><pre id="guide" tabindex="0"></pre><button class="primary" id="use">Use in playground</button></div></dialog>
+<dialog id="palette" aria-label="Commands"><input id="query" name="query" type="search" autocomplete="off" placeholder="Search pages and skills…" aria-label="Search commands"><div id="choices"></div><button id="dismiss">Close</button></dialog>
 </body></html>
