@@ -21,6 +21,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -I -B test_nein.py
       - run: python -I -B test_release.py
+      - run: python -I -B test_docs.py
       - run: python -I -B benchmark.py
       - run: python -I -B test_routing.py
       - run: python -I -B test_setup.py

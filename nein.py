@@ -11,7 +11,7 @@ if __name__ == "__main__":
 import adaptive
 import language_rules
 
-VERSION = "0.9.0"
+VERSION = "0.9.1"
 
 ROOT = Path(__file__).resolve().parent
 RULES = [

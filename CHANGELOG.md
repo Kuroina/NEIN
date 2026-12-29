@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.9.0 (source preview)
+## 0.9.1 (Open Source Foundation)
+
+- Add an Indonesian quick start, refresh the Studio screenshot and link directly to release assets.
+- Test the README examples against the portable app and check local documentation links in CI.
+- Add one offline verification command and a repeatable release build with SHA-256 checksums.
+- Add contributor templates, community standards and monthly GitHub Actions dependency checks.
+- Keep the 0.9.0 routing behavior, model settings and runtime requirements.
+
+## 0.9.0
 
 - Calibrate suggestions using the existing bilingual vectors and term evidence. Keep ambiguous choices explicit and include 60 additional routing checks.
 

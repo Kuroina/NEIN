@@ -1,74 +1,66 @@
 # NEIN
 
-[![Core and integrations](https://github.com/Kuroina/NEIN/actions/workflows/check.yml/badge.svg)](https://github.com/Kuroina/NEIN/actions/workflows/check.yml)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-306998)](https://github.com/Kuroina/NEIN/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-276749)](LICENSE)
+[![CI](https://github.com/Kuroina/NEIN/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Kuroina/NEIN/actions/workflows/check.yml)
+[![Release](https://img.shields.io/github/v/release/Kuroina/NEIN)](https://github.com/Kuroina/NEIN/releases/latest)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-306998)](https://github.com/Kuroina/NEIN/releases)
+[![MIT](https://img.shields.io/badge/License-MIT-276749)](LICENSE)
 
-**Choose a workflow for an AI assistant from an English or Indonesian request.** NEIN ranks matching skill guides locally, explains its choice, and leaves execution to the host. The router needs only Python. It makes no network calls and requires no API key.
+**Turn an English or Indonesian request into a reviewable plan for an AI assistant.** NEIN selects skill guides, orders prerequisites and explains uncertain choices. Your host decides what to run. Core works offline with Python 3.10+ and needs no API key, account or model.
 
-[Download](https://github.com/Kuroina/NEIN/releases/latest) · [Build a skill](STUDIO.md) · [36 skills](SKILLS.md) · [9 integrations](INTEGRATIONS.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+[Download NEIN](https://github.com/Kuroina/NEIN/releases/latest/download/nein.pyz) · [Bahasa Indonesia](README.id.md) · [Build a skill](STUDIO.md) · [Contribute](CONTRIBUTING.md) · [Roadmap](ROADMAP.md)
 
-## Try the 0.9.0 source preview
+## Your first workflow
 
-Run `python -I -B nein.py --playground --language id` from this checkout for bilingual Studio. Core starts without model weights. [Enable local E5 suggestions](SEMANTIC.md) to compare candidates and confirm a proposed workflow. See [evaluation results and limitations](EVALUATION.md). The stable download below may predate these features.
-
-## Open NEIN Studio
-
-[Download nein.pyz](https://github.com/Kuroina/NEIN/releases/latest) and run it with Python 3.10 or newer.
+Save [nein.pyz](https://github.com/Kuroina/NEIN/releases/latest/download/nein.pyz) in an empty directory. [Verify the download](RELEASING.md#verify-a-download), then open a terminal there. Substitute `python3` or `py -3` if needed.
 
 ```sh
-python -I nein.pyz --playground
+python -I nein.pyz --doctor
+python -I nein.pyz --studio compose "benerin kode abis itu cek keamanan"
 ```
 
-Inspect a routing decision, search 36 guides, or visualize a multi-step plan. Select any step for the matching rule and guide. The interface runs on your machine. Press Ctrl+C to stop it.
+The first command checks the 36 bundled guides. The second asks for a code change followed by a security review. Here are the key fields from the JSON plan.
 
-[![NEIN Studio with the optional release brief example loaded](ui/preview.png)](PLAYGROUND.md)
+```json
+{
+  "status": "ready",
+  "steps": [
+    {"skill": "nein-software-delivery", "stage": 1},
+    {"skill": "nein-defensive-code-review", "stage": 2}
+  ],
+  "executed": false
+}
+```
 
-In the bilingual source preview, try `benerin kode abis itu cek keamanan`.
+Try `Zotero atau Pandoc?` to see how NEIN handles a choice. In a longer workflow, review unresolved stages before using the plan. Even a ready plan requires the host to review the guides and obtain any necessary permissions.
 
-[Optional local semantic routing](SEMANTIC.md) · [Playground guide](PLAYGROUND.md) · [Add local packages](STUDIO.md) · [Inspect benchmark cases](EVALUATION.md)
-
-## Adaptive Intelligence Engine
-
-See why NEIN made a choice, discover local skills and teach it how to resolve a tie.
+## Explore Studio
 
 ```sh
-python -I nein.pyz "debug Zotero" --explain
-python -I nein.pyz "debug Zotero" --profile "~/.nein-demo" --learn pyzotero-local
-python -I nein.pyz "debug another Zotero task" --profile "~/.nein-demo" --explain
+python -I nein.pyz --playground --language en
 ```
 
-The first request has two equally specific matches. The second saves your choice locally. The third reuses it for the same tied skills. Omit the profile to keep routing stateless. [Inspect scoring rules, discover packages or forget a choice](ADAPTIVE.md).
+Switch to **ID** for Indonesian. Inspect the workflow graph, open a guide or compare the plan with its JSON. The server runs on loopback. Keep the session URL private and press Ctrl+C to stop it.
 
-## Compose a workflow
+[![NEIN Studio showing three ordered steps with the release brief example loaded](ui/preview.png)](PLAYGROUND.md)
 
-From a source checkout, try the example contributed skill.
+| I want to… | Start here |
+| --- | --- |
+| Explore the catalog or inspect a decision | [36 guides](SKILLS.md) · [Studio walkthrough](PLAYGROUND.md) |
+| Resolve ties or reuse a local preference | [Adaptive routing](ADAPTIVE.md) |
+| Compare semantic suggestions on CPU | [Optional multilingual E5](SEMANTIC.md) · [Evaluation](EVALUATION.md) |
+| Build a package or understand the router | [Skill contract](STUDIO.md) · [Architecture](ARCHITECTURE.md) |
+| Convert files, analyze audio or render diagrams | [9 optional integrations](INTEGRATIONS.md) |
+| Report a problem or check compatibility | [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) |
 
-```sh
-python -I nein.py --studio validate examples/release-brief
-python -I nein.py --studio compose "reproduce a bug then draft release notes" --discover examples
-```
-
-| Step | Selected guide | Why |
-| --- | --- | --- |
-| 1 | `diagnosing-bugs` | The request starts with reproduction |
-| 2 | `verification-before-completion` | The release guide requires evidence |
-| 3 | `release-brief` | The local package matches the second task |
-
-The result is a JSON plan. You choose which steps to run. [Create your own package](STUDIO.md) or download the [offline benchmark dashboard](https://github.com/Kuroina/NEIN/releases/download/v0.7.0/benchmarks.html).
-
-## Quick start
-
-Download **nein.pyz** from [Releases](https://github.com/Kuroina/NEIN/releases/latest) and run it with Python 3.10 or later. The portable file contains the router, the skill development tools and all 36 Markdown guides. Use the source checkout for helper scripts, examples and external integrations.
+## Use the CLI from a host
 
 ```sh
 python -I nein.pyz "security review of Zotero" --explain
 python -I nein.pyz --guide nein-defensive-code-review
-python -I nein.pyz --list
-python -I nein.pyz --doctor
+python -I nein.pyz "Zotero atau Pandoc?" --explain
 ```
 
-The first command returns the following decision.
+The first command returns this decision. The score describes rule strength. It is not a probability.
 
 ```json
 {
@@ -76,127 +68,38 @@ The first command returns the following decision.
   "owner": "Veritas",
   "mode": "suggest",
   "executed": false,
-  "reason": "phrase_length",
+  "reason": "intent",
   "matches": [
     {"skill": "nein-defensive-code-review", "words": 2},
     {"skill": "pyzotero-local", "words": 1}
   ],
-  "confidence": {"score": 85, "band": "high", "method": "rule_strength"},
-  "explanation": "The most specific matching phrase wins."
+  "confidence": {"score": 90, "band": "high", "method": "rule_strength"},
+  "explanation": "The action and its context identify this skill."
 }
 ```
 
-The two-word phrase *security review* outranks the single word *Zotero*. A role is a suggestion. Read the [selected guide](.agents/skills/nein-defensive-code-review/SKILL.md) before deciding what the host should do.
+The second command prints the selected guide. The third returns a null skill and asks for clarification. Pass `--prefer pandoc-local` after the user chooses Pandoc. Omit `--profile` for stateless routing.
 
-## Work from source
+## Develop from source
+
+The portable file includes Studio and the skill tools. Clone the project for example packages, integration scripts and tests.
 
 ```sh
 git clone https://github.com/Kuroina/NEIN.git
 cd NEIN
-python -I -B nein.py "cek beban balok" --solo
-python -I -B nein.py "debug Zotero" --prefer nein-software-delivery --explain
+python -I -B nein.py --studio validate examples/release-brief
+python -I -B nein.py --studio compose "reproduce a bug then draft release notes" --discover examples
+python -I -B verify.py
 ```
 
-| Try this request | Selected skill | Suggested role |
-| --- | --- | --- |
-| `Audit Engineering` | [Civil engineering](.agents/skills/nein-civil-engineering/SKILL.md) | Euclid |
-| `reproduce a bug` | [Bug diagnosis](.agents/skills/diagnosing-bugs/SKILL.md) | Forge |
-| `diagram workflow` | [Workflow diagrams](.agents/skills/archify-local/SKILL.md) | Muse |
+The example inserts `verification-before-completion` between diagnosis and release notes. [Create your own skill](STUDIO.md#write-a-new-skill) or try one of the [ten offline examples](SKILLS.md). The verification command uses the Python standard library. Optional adapters have [separate requirements](INTEGRATIONS.md).
 
-## Handling uncertainty
+## How well does routing work?
 
-```sh
-python -I nein.pyz "Zotero atau Pandoc?" --explain
-python -I nein.pyz "Zotero atau Pandoc?" --prefer pandoc-local --explain
-python -I nein.pyz "Jangan pakai Pandoc, cek keamanan saja" --explain
-```
+On 60 fresh synthetic probes, the earlier E5 configuration matched 34 expected plans. The revised configuration matched 39, with three wrong selections in each run. Fixing a parsing error raised the replay to 40. These figures assume the user accepts the primary suggestion. They measure planning on authored examples, not production accuracy or task completion.
 
-The first request returns a null skill and `reason: clarify`. The second picks the offered preference. The third excludes Pandoc and selects the security guide. Ask the user to choose when the reason is `clarify`.
-
-An explicit skill ID in an affirmative instruction takes priority over phrases. Among equally specific phrases, the preferred skill wins, then the earliest mention. `--prefer` applies to one request. Use `--solo` for direct handling. Saved preferences are opt-in. Confidence is a rule score, not a probability.
-
-## Offline examples
-
-The [catalog](SKILLS.md) lists 36 guides across software, engineering, research, learning, media, and everyday tasks. Ten include executable examples with synthetic inputs.
-
-```sh
-python -I -B example_runner.py nein-learning-from-sources
-python -I -B example_runner.py nein-trend-research
-```
-
-The first example separates notes with source locators from claims that still need evidence. Inspect [the input](example.json) alongside the output. A locator helps a reviewer find a source. It does not establish that the claim is correct.
-
-## Optional integrations
-
-| Task | Tools | Output |
-| --- | --- | --- |
-| Read a public repository or search an authorized citation library | Agent Reach, Pyzotero | Repository information or citation metadata |
-| Convert documents and process references | MarkItDown, Pandoc | Markdown, HTML, or DOCX |
-| Draw a block, map a workflow, or prepare slides | Anatomy, Archify, Guizang | SVG or HTML |
-| Analyze audio or render a reviewed scene | Librosa, Lemo-Opuscar | Audio measurements or MP4 |
-
-### Find the smallest setup for a task
-
-From a source checkout, describe your task in English or Indonesian.
-
-```sh
-python -I -B integrate.py --plan "HTML to Markdown"
-python -I -B integrate.py --plan "analisis frekuensi"
-```
-
-The first command checks MarkItDown alone. The second checks Librosa. Both return JSON with local requirements, expected data access and any setup arguments to review. An ambiguous choice such as `pandoc or librosa` returns options. Planning never installs a package or runs a workflow.
-
-From a source checkout on **Windows x64, Linux x64 or macOS Apple Silicon with CPython 3.12**, check prerequisites, then install one package or all seven. A diagnostic requires no downloads. Existing verified packages are reused.
-
-```powershell
-python -I -B integrations/setup.py --doctor
-python -I -B integrations/setup.py all
-python -I -B integrate.py markitdown-local --input integrations/examples/source.html
-```
-
-The [setup guide](INTEGRATIONS.md) covers platform requirements, data access and examples. Each [CI run](https://github.com/Kuroina/NEIN/actions/workflows/check.yml) tests all nine tools on Windows and Ubuntu. Manual runs also test macOS 26 on Apple Silicon. Open the integration job summaries for individual results. Pyzotero uses a synthetic library on loopback.
-
-## Routing benchmark
-
-On a separate set of 40 new requests, the unchanged router made **18 exact decisions**. It missed 18 requests, chose the wrong skill twice and suggested a skill twice when it should have abstained. The biggest gap is recognizing unfamiliar wording. Open **Benchmarks** in Studio to inspect each case.
-
-Run `python -I -B dashboard.py --html benchmarks.html` to compare release history and inspect missed cases. Omit `--html` for JSON. The eight workflow examples are scored separately from single-skill routing.
-
-| Synthetic set | v0.5.0 | v0.6.0 |
-| --- | ---: | ---: |
-| Challenge | 27/30 | 30/30 |
-| Additional bilingual cases | 13/24 | 24/24 |
-| Original regressions | 48/48 | 48/48 |
-| Development | 60/60 | 60/60 |
-
-The challenge guided these changes. The additional cases were also visible during development. Exact decisions include correct abstentions. See [methods and limitations](EVALUATION.md).
-
-## Development and verification
-
-Run the same offline checks used by [CI](.github/workflows/check.yml). CI targets Linux, Windows and macOS 15 (Intel) with Python 3.10 and 3.14. The integration jobs use Python 3.12. The projection test requires Node.js.
-
-```sh
-python -I -B test_nein.py
-python -I -B test_release.py
-python -I -B benchmark.py
-python -I -B test_routing.py
-python -I -B test_setup.py
-python -I -B test_studio.py
-python -I -B test_adaptive.py
-python -I -B test_playground.py
-python -I -B evaluate.py --independent --check
-python -I -B evaluate.py --transfer --check
-python -I -B dashboard.py --check
-python -I -B evaluate.py --check
-python -I -B evaluate.py --challenge --check
-node integrations/anatomy/smoke.mjs
-python -I -B integrations/agent-reach/public_reach.py doctor
-```
-
-To contribute a skill, add a Markdown guide, a routing rule, and a regression case with synthetic data. Document any external sources and permissions in your pull request. Build a fresh portable file with `python -I -B build_cli.py nein.pyz`. See [contribution guidelines](CONTRIBUTING.md) and [security reporting](SECURITY.md).
+[Inspect the fixtures and method](EVALUATION.md) · [Download the offline Core dashboard](https://github.com/Kuroina/NEIN/releases/latest/download/benchmarks.html) · [Reproduce a release](RELEASING.md)
 
 ## License and citation
 
-Original NEIN contributions are available under the [MIT license](LICENSE). Keep the [third-party notices](THIRD_PARTY_NOTICES.md) with redistributed source. Separately installed tools and templates have their own terms.
-
-Use [CITATION.cff](CITATION.cff) to cite NEIN and include the revision you used. The project follows the [Agent Skills file format](https://agentskills.io/specification) and [Citation File Format](https://citation-file-format.github.io/). CI uses [actions/setup-python](https://github.com/actions/setup-python) and [actions/checkout](https://github.com/actions/checkout/blob/d23441a48e516b6c34aea4fa41551a30e30af803/LICENSE).
+Original NEIN contributions use the [MIT license](LICENSE). Keep the [third-party notices](THIRD_PARTY_NOTICES.md) when redistributing. Optional tools and models retain their own terms. Cite the version and revision using [CITATION.cff](CITATION.cff). See the [Agent Skills specification](https://agentskills.io/specification) for guide structure.

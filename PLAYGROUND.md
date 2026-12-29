@@ -1,6 +1,6 @@
 # NEIN Studio
 
-Download [nein.pyz](https://github.com/Kuroina/NEIN/releases/latest) and start the local UI with Python 3.10 or newer.
+Download [nein.pyz](https://github.com/Kuroina/NEIN/releases/latest) and [verify the download](RELEASING.md#verify-a-download). Start the local UI with Python 3.10 or newer.
 
 ```sh
 python -I nein.pyz --playground

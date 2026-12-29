@@ -12,6 +12,17 @@
 !/CITATION.cff
 !/AGENTS.md
 !/.github/
+!/README.id.md
+!/CODE_OF_CONDUCT.md
+!/RELEASING.md
+!/verify.py
+!/test_docs.py
+!/.github/dependabot.yml
+!/.github/PULL_REQUEST_TEMPLATE.md
+!/.github/ISSUE_TEMPLATE/
+!/.github/ISSUE_TEMPLATE/routing.md
+!/.github/ISSUE_TEMPLATE/bug.md
+!/.github/ISSUE_TEMPLATE/proposal.md
 !/.github/workflows/
 !/.github/workflows/check.yml
 !/.agents/

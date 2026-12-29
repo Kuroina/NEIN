@@ -1,4 +1,4 @@
-# Local routing preview
+# Optional local semantic routing
 
 Core starts with the standard library and reads no weights. Studio displays an engine selector only when the specified directory contains the expected model files. Changing languages does not change the engine. The optional components are outside the repository and portable archive.
 

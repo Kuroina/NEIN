@@ -13,6 +13,10 @@ Run only on a trusted device. Keep the printed URL private and never forward its
 
 Keep local feedback folders outside the project. Even without prompts, skill IDs can reveal interests. Use a private, user-owned directory. Discover only reviewed collections and treat guides as untrusted text. A high rule score grants no permissions.
 
+## Models and exports
+
+The [E5 setup](SEMANTIC.md) uses two pinned files outside the checkout. Use a directory that only you control. Saved corrections contain phrase fingerprints and skill IDs. A predictable phrase may be guessed. Inspect exported plans and screenshots for personal content, custom IDs and private links. The experimental Qwen adapter is off by default and requires a separate trusted executable.
+
 ## Optional adapters
 
 Install only into an empty trusted folder. Never share that folder with other users or put it in Git. The installer checks pinned downloads, but existing local packages are executable code. Restrict input to reviewed files. HTML scenes can execute JavaScript. The browser routing guard is defense in depth, not a sandbox for untrusted projects. Keep private library exports and live query results out of issues and test logs. External requests require explicit CLI commands. Review generated files before sharing.
