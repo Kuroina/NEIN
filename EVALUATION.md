@@ -1,6 +1,6 @@
 # Routing evaluation
 
-See [the 0.10.0 comparison](LITE.md) for the separate Lite probes and limits of the measurements.
+See [the 0.10.0 comparison](LITE.md) for the separate 48-case workflow comparison, initial Lite probes and limits of the measurements.
 
 ## E5 proposal calibration (0.9.0)
 

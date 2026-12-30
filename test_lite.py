@@ -90,6 +90,42 @@ class LiteTests(unittest.TestCase):
                 engine.enhance(text, plan, "semantic", False, {})
             self.assertEqual(plan["intelligence"]["stages"][0]["source"], "context")
 
+    def test_debug_scope(self):
+        for text in ("troubleshoot sign-in", "debug unggahan lampiran", "why does it freeze?"):
+            self.assertEqual(playground.single(text)["steps"][0]["skill"], "diagnosing-bugs")
+        for text in ("Debug Zotero sync", "debug the login function", "debug my script"):
+            self.assertEqual(playground.single(text)["steps"][0]["skill"], "nein-software-delivery")
+
+    def test_verify_and_respect_scope(self):
+        text = "debug login then make sure the patch holds up"
+        plan = playground.inspect_plan(text, {})
+        self.assertEqual([s["skill"] for s in plan["steps"]], ["diagnosing-bugs", lite.VERIFY])
+        self.assertFalse(plan["executed"])
+        self.assertFalse(inspect("jangan debug login"))
+        self.assertEqual(playground.single("debug login then tunggu dulu")["steps"], [])
+
+    def test_action_gate_without_inference(self):
+        with tempfile.TemporaryDirectory() as root:
+            engine = semantic.Engine(root, playground.registry({}))
+            with patch.object(engine, "load", side_effect=AssertionError):
+                for text in ("please rent an electric guitar", "lanjutin tadi", "order an internet cable"):
+                    plan = playground.inspect_plan(text, {})
+                    engine.enhance(text, plan, "semantic", False, {})
+                    self.assertEqual(plan["intelligence"]["clarify_actions"], [1])
+                    self.assertFalse(plan["intelligence"]["stages"])
+        for text in ("clean audio", "ship a software release", "clean a data collection"):
+            self.assertFalse(semantic.needs_clarification(text))
+
+    def test_workflow_fixture(self):
+        rows = json.loads((ROOT / "workflow_probes.json").read_bytes())
+        prompts = {q.casefold() for q, _ in rows}
+        self.assertEqual(len(prompts), 48)
+        self.assertEqual(sum(len(s) > 1 for _, s in rows), 24)
+        self.assertEqual(sum(not s for _, s in rows), 12)
+        for name in ("lite_probes", "semantic_cases", "semantic_paraphrases", "semantic_holdout"):
+            old = json.loads((ROOT / (name + ".json")).read_bytes())
+            self.assertTrue(prompts.isdisjoint(q.casefold() for q, _ in old))
+
     def test_probe_separation(self):
         def prompts(name):
             return [" ".join(q.casefold().split()) for q, _ in json.loads((ROOT / name).read_bytes())]

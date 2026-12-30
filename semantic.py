@@ -24,6 +24,26 @@ CHECK = re.compile(r"\b(?:without|no|don't|not|avoid|skip|jangan|jgn|tanpa|bukan
 COMPOUND = re.compile(r"\b(?:dan|and|followed by|afterwards|sekalian|baru|sambil|setelahnya|berikutnya)\b|[,;]", re.I)
 
 
+# A topical noun is insufficient evidence for a physical action or a
+# context-free continuation. Only gate unresolved stages, never explicit IDs.
+UNBOUND = re.compile(
+    r"(?:continue|resume|go on|carry on|lanjut(?:kan|in)?|teruskan)"
+    r"(?:\s+(?:it|this|that|please|itu|ini|saja|aja|tadi|dong|ya))*[.!?]*$", re.I)
+ACTION = re.compile(
+    r"^(?:(?:please|can you|could you|tolong|mohon|bisa|bantu)\s+)*"
+    r"(?:buy|purchase|order|rent|deliver|ship|wash|polish|clean|"
+    r"beli(?:kan|in)?|pesan(?:kan|in)?|sewa|kirim(?:kan)?|cuci|bersihkan)\b", re.I)
+DIGITAL = re.compile(
+    r"\b(?:files?|data|code|text|audio|documents?|references?|bibliography|"
+    r"library|collection|records?|slides?|software|release|app|build|metadata|"
+    r"berkas|kode|teks|dokumen|pustaka|referensi|aplikasi|tone|sound|urutan)\b", re.I)
+
+
+def needs_clarification(text):
+    text = text.strip()
+    return bool(UNBOUND.fullmatch(text) or (ACTION.match(text) and not DIGITAL.search(text)))
+
+
 # Ignore generic verbs and conversational glue when measuring catalog overlap.
 STOP = set("""dari dalam bisa yang itu untuk dengan tolong bikin buat kalau gimana
 bantu help make show give explain cari hari this that get find some through
@@ -375,6 +395,9 @@ class Engine:
                 continue
             if not text.strip() or len(text) > 700:
                 info["notice"] = "length"
+                continue
+            if stage in missing and needs_clarification(text):
+                info.setdefault("clarify_actions", []).append(stage)
                 continue
             if stage > 1 and stage in missing:
                 import lite

@@ -49,7 +49,9 @@ def measure(rows, mode, models=None):
         engine = semantic.Engine(models, playground.registry({}))
         engine.saved = lambda: {}
     results = dict(correct=0, wrong=0, unresolved=0, invalid=0, proposals=0,
-                   control_errors=0, workflows_correct=0, fallbacks=0)
+                   control_errors=0, workflows_correct=0, fallbacks=0,
+                   workflow_total=sum(len(expected)>1 for _, expected in rows),
+                   controls=sum(not expected for _, expected in rows))
     timings, peak = [], 0
     for prompt, expected in rows:
         start = time.perf_counter()
@@ -80,9 +82,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["core", "lite", "semantic"])
     parser.add_argument("--models", type=Path)
-    parser.add_argument("--development", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--development", action="store_true")
+    group.add_argument("--workflows", action="store_true")
     args = parser.parse_args()
     if args.mode == "semantic" and not args.models:
         parser.error("Semantic mode requires --models")
-    rows = json.loads((ROOT / ("semantic_cases.json" if args.development else "lite_probes.json")).read_bytes())
+    name = "semantic_cases.json" if args.development else "lite_probes.json"
+    rows = json.loads((ROOT / ("workflow_probes.json" if args.workflows else name)).read_bytes())
     print(json.dumps(measure(rows, args.mode, args.models)))

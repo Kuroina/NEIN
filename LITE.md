@@ -19,7 +19,27 @@ The CLI and the default Studio mode still use Core. The local Studio endpoints a
 - **Clarification.** Offer up to three candidates for inspection. Weak, tied or compound evidence never promotes a lexical proposal. Explicit alternatives, exclusions, pauses and format conflicts stay with Core. Lite leaves existing decisions intact, including mistakes.
 - **Resources.** Core needs no model. Lite uses the standard library and caches only the catalog. In Semantic mode a busy encoder or resource guard switches to Lite. Model integrity errors do not trigger that fallback. E5 still loads on demand, uses two CPU threads and releases its session after 40 idle seconds. No Qwen or network service is needed.
 
-## Local comparison
+## Workflow refinement
+
+A second local build distinguishes debugging runtime failures from editing source code and recognizes checks on the outcome of a fix. For unresolved stages, Lite and E5 now withhold automatic proposals for some physical requests and vague continuations. Studio asks for an action and subject. This heuristic can abstain on legitimate tasks. Core rules, explicit choices and negations still run first.
+
+The initial 40 probes below informed this change. On replay all three modes improved from 3/6 to 6/6 workflows. Correct totals changed from 23 to 27 for Core, 30 to 34 for Lite and 32 to 39 for E5. E5 wrong selections dropped from six to zero with one unresolved case. Treat those numbers as regression checks.
+
+### Separate 48-case comparison
+
+[New synthetic probes](workflow_probes.json) contain 24 workflows, 12 individual tasks and 12 controls. They were fixed before implementation and checked for duplicate prompts against the previous sets. The same author wrote the probes and changes. No externally blind evaluation was performed. The before and after builds used the same evaluator, accepting primary proposals and revalidating the whole ordered plan.
+
+| Mode | Correct / 48 | Workflows / 24 | Wrong | Unresolved | Wrong controls / 12 | Median ms | Sampled RSS MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Core | 34 → 38 | 13 → 17 | 5 → 2 | 9 → 8 | 0 → 0 | 1.97 → 1.97 | 27.5 → 27.6 |
+| Lite | 38 → 43 | 17 → 21 | 7 → 3 | 3 → 2 | 2 → 1 | 2.33 → 2.34 | 27.9 → 28.3 |
+| E5 | 34 → 43 | 17 → 21 | 12 → 4 | 2 → 1 | 7 → 2 | 95.69 → 96.62 | 821.5 → 821.2 |
+
+The baseline is local commit `ee774ce`. Each run used its own process. No model fallback occurred. Small differences in one run are insufficient to establish a speed or memory change. Core improvements also affect the E5 pipeline. Three workflows still failed in both assisted modes. Only the offline evaluator and tests read these probes. The app archive excludes them.
+
+Run `python -I -B lite_eval.py lite --workflows` or substitute `core`. For the optional model run `python -I -B lite_eval.py semantic --workflows --models PATH_TO_MODELS`.
+
+## Initial local comparison
 
 The 40 [synthetic probes](lite_probes.json) were written before implementation and kept separate from tuning. They include 24 single skills, six workflows and ten controls. The author also worked on the router. This is an internal comparison. The fixture is now visible and future reruns are regression checks.
 

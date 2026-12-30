@@ -101,6 +101,9 @@ def enhance(request, plan, single=False, packages=None, notice=None):
         if (len(text) > 700 or nein.CHOICE.search(text) or nein.identifiers(text)
                 or studio.hits(text, packages or {}) or nein.language_rules.needs_format(text)):
             continue
+        if semantic.needs_clarification(text):
+            info.setdefault("clarify_actions", []).append(stage)
+            continue
         target = followup(text, known.get(stage-1))
         if target:
             info["stages"].append(dict(stage=stage, source="context", previous=stage-1,

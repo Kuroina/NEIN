@@ -49,10 +49,14 @@ CONCEPTS = {
         r"fix(?:es)?|patch|correction|repair|tests? pass(?:ed)?|checks|perbaikan(?:nya)?|diperbaiki|hasil(?:nya)?|berhasil"),
     "diagnosing-bugs": (
         r"cause|why|diagnose|investigate|trace|diagnosis|penyebab(?:nya)?|telusuri|cariin",
-        r"bug|crash|error|failure|fails?|failed|masalah|gagal"),
+        r"bugs?|crash(?:es)?|errors?|failures?|fails?|failed|freezes?|hangs?|exceptions?|masalah|gagal|macet"),
 }
 CONCEPTS = {name: tuple(map(phrase, terms)) for name, terms in CONCEPTS.items()}
 DELIVERABLES = {
+    "verification-before-completion": phrase(
+        r"(?:make sure|ensure)(?: that)? (?:the |this |my |our )?"
+        r"(?:fix|patch|repair|correction|changes?|tests?|checks?) "
+        r"(?:works?|worked|holds?|passes|pass|passed|succeeds?|is valid|is correct|did|does)"),
     "guizang-ppt-local": phrase(
         r"(?:buat|bikin|susun|rancang|siapkan)(?:kan|in)? (?:sebuah )?(?:slide(?: presentasi)?|presentasi|salindia)"
         r"|(?:make|build|create|prepare|draft|design) (?:an? )?(?:html )?(?:slides?|slide deck|presentation)"
@@ -75,8 +79,22 @@ def needs_format(text):
     return any(POWERPOINT.search(line) and not EXTRACT.search(line) for line in text.splitlines())
 
 
+# Debugging a user-facing interaction or runtime symptom is diagnostic.
+# Preserve generic code editing, tool names and explicit alternatives.
+DEBUG_ACTION = phrase(r"debug(?:ging)?|troubleshoot(?:ing)?|diagnose|diagnosa")
+RUNTIME = phrase(
+    r"sign[ -]?(?:in|out)|log[ -]?(?:in|out)|authentication|autentikasi|registrasi|"
+    r"upload|download|unggah(?:an)?|unduh(?:an)?|redirects?|"
+    r"crash(?:es)?|exceptions?|hangs?|freez(?:e|es|ing)|timeouts?|timed out|"
+    r"fail(?:s|ure|ed|ing)|stuck|blank|gagal|macet|lambat|lamban")
+CODE_OBJECT = phrase(r"script|skrip|code|kode|function|fungsi|class|modul|module|implementation")
+
+
 def intent_matches(text):
     for line in text.splitlines():
+        action = DEBUG_ACTION.search(line)
+        if action and RUNTIME.search(line) and not CODE_OBJECT.search(line):
+            yield "diagnosing-bugs", action.start()
         for name, patterns in CONCEPTS.items():
             matches = [p.search(line) for p in patterns]
             if all(matches):

@@ -225,6 +225,11 @@ try {
     if(models){
       assert.equal(await page.locator("#engine option").count(),3);
       await page.selectOption("#engine","semantic");
+      await page.fill("#request","order an internet cable");
+      await click("#run");
+      await visible("#issues .problem");
+      assert.match(await page.innerText("#issues"),/Apa yang perlu dianalisis/);
+      assert.equal(await page.locator("#evidence details").count(),0);
       await page.fill("#request","hitung lendutan dan susun slide presentasi");
       await click("#run");
       await page.waitForSelector("#evidence details[open]",{timeout:16000});

@@ -187,6 +187,7 @@ function showIssues(){
     if(issue.suggestions?.length)note=t("No direct match. Replace this stage with a suggested skill or edit it.");
     if(issue.reason==="no_match" && plan.intelligence?.stages?.some(row=>row.stage===issue.stage && row.source==="lite")) note=t("Choose a candidate above or refine the request.");
     if(issue.reason==="no_match" && plan.intelligence?.stages?.some(row=>row.stage===issue.stage && row.proposal?.length)) note=t("Review the proposal above or edit this stage.");
+    if(plan.intelligence?.clarify_actions?.includes(issue.stage))note=t("What should NEIN analyze or change? Specify the task and its subject.");
     block.append(el("p",t("Stage ")+issue.stage+" · "+note));
     for(const id of [...issue.options,...(issue.suggestions||[])]){
       const label=issue.reason==="format"?t("Use HTML slides"):title(id);

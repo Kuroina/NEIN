@@ -2,6 +2,7 @@
 
 ## 0.10.0 (local candidate)
 
+- Improve runtime diagnosis and verification stages. Ask for clarification on unsupported actions and vague continuations. Add a separate 48-case evaluation.
 - Add opt-in Lite routing in Studio with a cached bilingual vocabulary, spelling evidence and clarification choices.
 - Interpret short follow-ups using the immediately preceding resolved step. Confirm before replacing any stage.
 - Fall back to Lite when E5 is busy or below the resource threshold. Keep Core as the default.

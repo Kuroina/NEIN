@@ -1,6 +1,7 @@
 "use strict";
 // English strings are the source keys. Never translate user input, IDs or guide bodies.
 const translations={
+  "What should NEIN analyze or change? Specify the task and its subject.":"Apa yang perlu dianalisis atau diubah? Jelaskan tugas dan objeknya.",
   "Review candidates":"Tinjau pilihan",
   "Separate tasks with then or lalu.":"Pisahkan tugas dengan then atau lalu.",
   "Choose a candidate above or refine the request.":"Pilih kandidat di atas atau perjelas permintaan.",

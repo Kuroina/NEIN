@@ -249,6 +249,7 @@
 !/lite.py
 !/lite_eval.py
 !/lite_probes.json
+!/workflow_probes.json
 !/test_lite.py
 !/LITE.md
 !/semantic.py
