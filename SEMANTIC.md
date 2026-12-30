@@ -1,6 +1,6 @@
 # Optional local semantic routing
 
-Core starts with the standard library and reads no weights. Studio displays an engine selector only when the specified directory contains the expected model files. Changing languages does not change the engine. The optional components are outside the repository and portable archive.
+Core starts with the standard library and reads no weights. Studio offers Core and [Lite](LITE.md) without models. E5 appears only when the specified directory contains the expected model files. Changing languages does not change the engine. The optional components are outside the repository and portable archive.
 
 ## Windows preview
 
@@ -25,7 +25,7 @@ Select **Semantic · E5** and try `hitung lendutan dan susun slide presentasi`. 
 5. **Corrections.** Remember a choice only by pressing the save button. Store up to 200 normalized phrase fingerprints and skill IDs in feedback.json in the model folder. A fingerprint can reveal a guessable phrase. Keep the directory private. Matching is exact after case and whitespace normalization, scoped by workflow or single mode. Settings clears all entries. A stored correction is a proposal.
 6. **Explanation.** Inspect the source, timing, candidates, and status. JSON can contain local IDs and scores. Review exports before sharing.
 
-The encoder uses two CPU threads and releases its model session and tokenizer after 40 idle seconds. The small catalog matrix stays in process memory for reuse. Request embeddings are discarded. Normal startup requires 2500 MiB available RAM and subsequent ranking checks for 1700 MiB. High CPU usage or a busy engine leaves Core in control. These checks are advisory, not OS resource limits.
+The encoder uses two CPU threads and releases its model session and tokenizer after 40 idle seconds. The small catalog matrix stays in process memory for reuse. Request embeddings are discarded. Normal startup requires 2500 MiB available RAM and subsequent ranking checks for 1700 MiB. Resource pressure or a busy engine falls back to Lite in Semantic mode. Integrity errors leave the Core plan in place. These checks are advisory, not OS resource limits.
 
 ## Experimental GPU adapter
 

@@ -7,7 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 SUITES = ("nein", "release", "routing", "setup", "studio", "adaptive", "playground",
-          "paraphrases", "semantic", "docs")
+          "paraphrases", "semantic", "lite", "docs")
 
 
 def run(*args):

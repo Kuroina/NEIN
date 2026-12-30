@@ -134,7 +134,7 @@ async function run(scroll=true){
   $("state").textContent=t("Routing…");
   try{
     const mode=$("engine").value;
-    $("state").textContent=mode==="core"?t("Routing…"):t("Checking local models…");
+    $("state").textContent=["core","lite"].includes(mode)?t("Routing…"):t("Checking local models…");
     const result=await api(single?"/single":"/plan",{request:promptBox.value,mode});
     if(ticket!==revision)return;
     plan=result;
@@ -185,6 +185,7 @@ function showIssues(){
     if(issue.reason==="clarify")note=t("Choose one skill for this stage.");
     if(issue.reason==="excluded")note=t("Excluded prerequisite or step · ")+(issue.skill||t("No active steps"));
     if(issue.suggestions?.length)note=t("No direct match. Replace this stage with a suggested skill or edit it.");
+    if(issue.reason==="no_match" && plan.intelligence?.stages?.some(row=>row.stage===issue.stage && row.source==="lite")) note=t("Choose a candidate above or refine the request.");
     if(issue.reason==="no_match" && plan.intelligence?.stages?.some(row=>row.stage===issue.stage && row.proposal?.length)) note=t("Review the proposal above or edit this stage.");
     block.append(el("p",t("Stage ")+issue.stage+" · "+note));
     for(const id of [...issue.options,...(issue.suggestions||[])]){
@@ -200,6 +201,7 @@ function showIssues(){
 }
 function engineHint(){
   $("engineHint").textContent=t({
+    lite:"Word matches and stage context · No model",
     core:"Rules only · No inference",
     semantic:"Local suggestions · E5 sleeps after 40 s",
     intelligent:"One GPU call if needed · Returns to Core after routing"
@@ -216,21 +218,39 @@ function showEvidence(){
   panel.replaceChildren();
   panel.hidden=!info;
   if(!info)return;
-  const names={core:"Core",planner:t("Workflow"),e5:"E5",qwen:"Qwen3",memory:t("Saved choice")};
+  const names={core:"Core",lite:"Lite",context:t("Previous stage"),planner:t("Workflow"),e5:"E5",qwen:"Qwen3",memory:t("Saved choice")};
   const notes={resource_limit:"Low resources · Model skipped",busy:"Model busy · Core only",
     protected:"Explicit choice or exclusion · Core only",unavailable:"Model unavailable",
     integrity:"Model integrity check failed",generation:"Qwen unavailable · E5 only",
     invalid_output:"Unverified response ignored",length:"Input too long for model"};
   const line=el("div",undefined,"line");
   line.append(el("b",names[info.source]+" · "+info.ms+" ms"),
-    el("small",info.notice?t(notes[info.notice]||"Model unavailable"):t("Proposals require confirmation")));
+    el("small",info.source==="lite" && info.notice?t("E5 skipped · Using Lite"):info.notice?t(notes[info.notice]||"Model unavailable"):t("Proposals require confirmation")));
   panel.append(line);
   for(const item of info.stages){
     const block=el("details");
     block.open=!!item.proposal||plan.status!=="ready";
+    if(item.source==="context"){
+      block.append(el("summary",t("Stage ")+item.stage+" · "+title(item.proposal[0])),
+        el("p",t("Based on stage ")+item.previous+" · "+t("Confirm this follow-up?")),
+        button(t("Use proposal"),()=>chooseStage(item,item.proposal[0])));
+      panel.append(block);
+      continue;
+    }
     const top=item.ranked[0];
+    const label=item.source==="lite"&&!item.proposal?t("Review candidates"):t("Top match · ")+title(top.skill);
     const summary=el("summary",t("Stage ")+item.stage+" · "+names[item.source]+" · "+
-      (item.proposal?.map(title).join(" → ")||t("Top match · ")+title(top.skill)));
+      (item.proposal?.map(title).join(" → ")||label));
+    if(item.source==="lite"){
+      const prompt=item.band==="compound"?"Separate tasks with then or lalu.":item.proposal?"Review this word match.":item.ranked.length>1?
+        "Which task did you mean?":"Is this the right task? Add detail if needed.";
+      block.append(summary,el("p",t(prompt)),el("small",t("Weighted terms")+" · "+top.hits+" · Δ "+item.gap.toFixed(2)));
+      const choices=el("div",undefined,"ranks");
+      for(const row of item.ranked)choices.append(button(title(row.skill),()=>chooseStage(item,row.skill)));
+      block.append(choices);
+      panel.append(block);
+      continue;
+    }
     block.append(summary,el("small",t("Rank = cosine + term bonus")+" · Δ "+item.gap.toFixed(3)));
     if(item.basis){
       const reason=item.basis==="agreement"?"Additional catalog evidence supports this match.":"The top match has a clear lead.";
@@ -410,7 +430,8 @@ async function start(){
   catalog=await api("/catalog",{});
   skillLabels=catalog.labels;
   for(const opt of [...$("engine").options])if(!catalog.modes.includes(opt.value))opt.remove();
-  $("engineBar").hidden=$("memoryControls").hidden=catalog.modes.length===1;
+  $("engineBar").hidden=false;
+  $("memoryControls").hidden=!catalog.modes.includes("semantic");
   engineHint();
   $("version").textContent="v"+catalog.version;
   $("loading").hidden=true;

@@ -127,11 +127,14 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(400)
             elif (self.path in ("/plan", "/single") and isinstance(args, dict)
                   and set(args) in ({"request"}, {"request", "mode"})
-                  and args.get("mode", "core") in ("core", "semantic", "intelligent")
+                  and args.get("mode", "core") in ("core", "lite", "semantic", "intelligent")
                   and isinstance(args["request"], str)):
                 data = (single(args["request"]) if self.path == "/single"
                         else inspect_plan(args["request"], self.server.packages))
-                if args.get("mode","core") != "core":
+                if args.get("mode") == "lite":
+                    import lite
+                    lite.enhance(args["request"], data, self.path == "/single", self.server.packages)
+                elif args.get("mode","core") != "core":
                     if not self.server.engine or args["mode"] not in self.server.catalog["modes"]:
                         return self.reply(400)
                     self.server.engine.enhance(args["request"], data, args["mode"], self.path == "/single", self.server.packages)
@@ -156,7 +159,7 @@ def server(collection=None, language=None, models=None, allow_qwen=False):
     http.token = secrets.token_urlsafe(32)
     http.language = language
     http.engine = None
-    catalog["modes"] = ["core"]
+    catalog["modes"] = ["core", "lite"]
     if models is not None:
         from semantic import Engine
         http.engine = Engine(models, catalog["skills"], allow_qwen)

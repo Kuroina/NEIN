@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0 (local candidate)
+
+- Add opt-in Lite routing in Studio with a cached bilingual vocabulary, spelling evidence and clarification choices.
+- Interpret short follow-ups using the immediately preceding resolved step. Confirm before replacing any stage.
+- Fall back to Lite when E5 is busy or below the resource threshold. Keep Core as the default.
+- Add offline tests and a separate 40-case routing evaluation. See [limitations](LITE.md).
+
 ## 0.9.1 (Open Source Foundation)
 
 - Add an Indonesian quick start, refresh the Studio screenshot and link directly to release assets.

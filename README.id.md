@@ -4,6 +4,10 @@
 
 NEIN menyusun urutan panduan kerja dari permintaan bahasa Indonesia, Inggris, atau campuran. Kamu bisa meninjau dan mengubah rencana sebelum menyerahkannya ke asisten. NEIN tidak menjalankan langkah tersebut secara otomatis.
 
+## Pratinjau lokal 0.10.0
+
+Dari folder sumber jalankan `python -I -B nein.py --playground --language id`, pilih **Lite** dan coba `diagnosing-bugs lalu cek lagi`. Tinjau saran tahap kedua sebelum mengonfirmasi. [Panduan Lite](LITE.md) menjelaskan batas konteks dan cara menguji. Tautan unduhan di bawah mengarah ke versi publik.
+
 ## Coba di laptop
 
 1. Siapkan Python 3.10 atau lebih baru. Unduh [nein.pyz](https://github.com/Kuroina/NEIN/releases/latest/download/nein.pyz) dan [periksa checksum](RELEASING.md#verify-a-download).

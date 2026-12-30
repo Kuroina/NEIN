@@ -41,6 +41,15 @@ class PlaygroundTests(unittest.TestCase):
         data = response.read()
         return json.loads(data) if body is not None and data else data
 
+    def test_lite_api(self):
+        self.assertEqual(self.request("/catalog", "{}")["modes"], ["core", "lite"])
+        for path in ("/single", "/plan"):
+            data = self.request(path, json.dumps(dict(request="pitch waveform spectrum", mode="lite")))
+            self.assertFalse(data["executed"])
+            self.assertEqual(data["status"], "clarify")
+            self.assertEqual(data["intelligence"]["stages"][0]["proposal"], ["librosa-audio-analysis"])
+        self.request("/plan", json.dumps(dict(request="debug", mode="semantic")), 400)
+
     def test_assets(self):
         self.assertIn(b"NEIN Studio", self.request("/"))
         self.assertIn(b"/plan", self.request("/app.js"))

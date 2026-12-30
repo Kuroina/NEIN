@@ -1,6 +1,18 @@
 "use strict";
 // English strings are the source keys. Never translate user input, IDs or guide bodies.
 const translations={
+  "Review candidates":"Tinjau pilihan",
+  "Separate tasks with then or lalu.":"Pisahkan tugas dengan then atau lalu.",
+  "Choose a candidate above or refine the request.":"Pilih kandidat di atas atau perjelas permintaan.",
+  "Word matches and stage context · No model":"Kata dan konteks tahap · Tanpa model",
+  "Previous stage":"Tahap sebelumnya",
+  "Based on stage ":"Mengacu tahap ",
+  "Confirm this follow-up?":"Lanjutkan dengan langkah ini?",
+  "Review this word match.":"Tinjau kecocokan kata ini.",
+  "Which task did you mean?":"Tugas mana yang kamu maksud?",
+  "Is this the right task? Add detail if needed.":"Sudah sesuai? Tambahkan detail bila perlu.",
+  "Weighted terms":"Kata berbobot",
+  "E5 skipped · Using Lite":"E5 dilewati · Menggunakan Lite",
   "Review the proposal above or edit this stage.":"Tinjau saran di atas atau edit tahap ini.",
   "Additional catalog evidence supports this match.":"Saran ini juga didukung oleh perbandingan dengan skill lain di katalog.",
   "The top match has a clear lead.":"Skor kandidat pertama cukup jauh di atas kandidat kedua.",

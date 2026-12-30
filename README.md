@@ -9,6 +9,10 @@
 
 [Download NEIN](https://github.com/Kuroina/NEIN/releases/latest/download/nein.pyz) · [Bahasa Indonesia](README.id.md) · [Build a skill](STUDIO.md) · [Contribute](CONTRIBUTING.md) · [Roadmap](ROADMAP.md)
 
+## Local 0.10.0 candidate
+
+From this checkout, run `python -I -B nein.py --playground` and choose **Lite**. It works without model files. Try `diagnosing-bugs lalu cek lagi` and confirm the suggested follow-up. [How Lite works and where it fails](LITE.md). Release downloads still point to the published version.
+
 ## Your first workflow
 
 Save [nein.pyz](https://github.com/Kuroina/NEIN/releases/latest/download/nein.pyz) in an empty directory. [Verify the download](RELEASING.md#verify-a-download), then open a terminal there. Substitute `python3` or `py -3` if needed.

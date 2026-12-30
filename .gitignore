@@ -246,6 +246,11 @@
 !/independent.json
 !/indonesian.json
 !/language_rules.py
+!/lite.py
+!/lite_eval.py
+!/lite_probes.json
+!/test_lite.py
+!/LITE.md
 !/semantic.py
 !/test_semantic.py
 !/semantic_eval.py

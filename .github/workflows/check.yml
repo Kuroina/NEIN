@@ -30,6 +30,7 @@ jobs:
       - run: python -I -B test_playground.py
       - run: python -I -B test_paraphrases.py
       - run: python -I -B test_semantic.py
+      - run: python -I -B test_lite.py
       - run: python -I -B evaluate.py --independent --check
       - run: python -I -B evaluate.py --indonesian --check
       - run: python -I -B evaluate.py --transfer --check

@@ -2,6 +2,12 @@
 
 [Current release](https://github.com/Kuroina/NEIN/releases/latest) · [Changes](CHANGELOG.md) · [Suggest a use case](https://github.com/Kuroina/NEIN/issues/new/choose)
 
+## Local candidate
+
+| Version | Capability | Evidence |
+| --- | --- | --- |
+| 0.10.0 | Model-free suggestions, follow-up context and resource fallback | [Local evaluation](LITE.md) |
+
 ## Delivered
 
 | Version | Capability | Evidence |

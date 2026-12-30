@@ -336,14 +336,23 @@ class Engine:
         start = time.monotonic()
         info = plan["intelligence"] = {"mode": mode, "source": "core", "stages": []}
         if not self.lock.acquire(blocking=False):
+            if mode == "semantic":
+                import lite
+                return lite.enhance(request, plan, single, packages, "busy")
             info["notice"] = "busy"
             return plan
+        original_issues = [issue.copy() for issue in plan["issues"]]
         try:
             if self.timer:
                 self.timer.cancel()
             self._enhance(request, plan, mode, single, packages, info)
         except (OSError, ValueError, ImportError, RuntimeError, AttributeError, subprocess.SubprocessError, MemoryError) as exc:
             info["notice"] = str(exc) if str(exc) in ("resource_limit","integrity","generation","invalid_output") else "unavailable"
+            if mode == "semantic" and info["notice"] == "resource_limit":
+                import lite
+                plan["issues"] = original_issues
+                lite.enhance(request, plan, single, packages, "resource_limit")
+                info = plan["intelligence"]
         finally:
             if self.encoder is not None:
                 self.timer = threading.Timer(40, self.unload)
@@ -367,6 +376,17 @@ class Engine:
             if not text.strip() or len(text) > 700:
                 info["notice"] = "length"
                 continue
+            if stage > 1 and stage in missing:
+                import lite
+                previous = next((s["skill"] for s in plan["steps"]
+                                 if s.get("stage") == stage-1 and not s["required"]), None)
+                target = lite.followup(text, previous)
+                if target and not self.saved().get(memory_key(text, single)):
+                    info["stages"].append(dict(stage=stage, source="context", previous=stage-1,
+                                               ranked=[], proposal=[target], band="context"))
+                    if info["source"] == "core":
+                        info["source"] = "context"
+                    continue
             self.load()
             rows = self.rank(text, single)
             names = [r["skill"] for r in rows]
