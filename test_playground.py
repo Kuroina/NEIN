@@ -50,6 +50,33 @@ class PlaygroundTests(unittest.TestCase):
             self.assertEqual(data["intelligence"]["stages"][0]["proposal"], ["librosa-audio-analysis"])
         self.request("/plan", json.dumps(dict(request="debug", mode="semantic")), 400)
 
+    def test_summary_forms_and_negation(self):
+        for path in ("/plan", "/single"):
+            for text in ("Hanya minta ringkasan catatan kuliah.",
+                         "Aku tidak butuh website, hanya minta ringkasan catatan kuliah.",
+                         "Ringkas catatan kuliah, jangan buat website.",
+                         "Gak butuh situs hanya minta rangkuman dari catetan kuliah",
+                         "Ringkaskan materi kuliah"):
+                for mode in ("core", "lite"):
+                    plan = self.request(path, json.dumps(dict(request=text, mode=mode)))
+                    self.assertEqual([s["skill"] for s in plan["steps"]], ["nein-learning-from-sources"], text)
+                    self.assertFalse(plan["executed"])
+        for text in ("Aku tidak butuh website, hanya minta web", "tanpa website, web"):
+            plan = playground.inspect_plan(text, {})
+            self.assertEqual(plan["issues"][0]["reason"], "excluded")
+            self.assertNotIn("nein-software-delivery", plan["issues"][0].get("suggestions", []))
+            self.assertNotIn("nein-software-delivery", nein.route(text, explain=True).get("suggestions", []))
+
+        pending = playground.inspect_plan("jangan buat website lalu web", {})
+        self.assertEqual(pending["issues"][0]["suggestions"], [])
+
+    def test_concept_vs_review(self):
+        for text in ("Jelaskan konsep keamanan web secara umum.", "Apa itu privasi web?",
+                     "Explain the basics of web security"):
+            self.assertEqual(playground.single(text)["decision"]["skill"], "nein-everyday-curiosity")
+        for text in ("Cek keamanan website", "Review web security risks"):
+            self.assertEqual(playground.single(text)["decision"]["skill"], "nein-defensive-code-review")
+
     def test_assets(self):
         self.assertIn(b"NEIN Studio", self.request("/"))
         self.assertIn(b"/plan", self.request("/app.js"))

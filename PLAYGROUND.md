@@ -30,11 +30,27 @@ Numbered nodes show plan order. Drag nodes to adjust their layout, use the zoom 
 
 Required steps carry a label. A **Needs** reference identifies the prerequisite even when another step intervenes. Select a step to inspect its role and guide. Use the prerequisite button to jump to its explanation. Ambiguous stages offer choices. An excluded dependency blocks the plan.
 
-**Export JSON** downloads the plan, including skill IDs and explanations. It omits request text and guide contents. Check the output before sharing. Studio does not execute a skill, install software or edit a profile.
+## Export a plan
+
+**Export JSON** saves the same document shown in the JSON tab. It contains the original request, including names or sensitive information you typed. Review and redact the file before sharing. Studio does not execute the steps.
+
+For `diagnosing-bugs lalu cek lagi` in Lite, accepting verification gives these fields (other plan fields omitted).
+
+```json
+{
+  "request": "diagnosing-bugs lalu cek lagi",
+  "choices": [
+    {"stage": 2, "skills": ["verification-before-completion"], "excluded": []}
+  ],
+  "executed": false
+}
+```
+
+Choices refer to the original one-based stage number. A single stage may expand into multiple IDs. Studio validates a working copy, preserving the original text and mapping the resulting steps back to the original stage. An explicit HTML substitution records `acceptedFormat` as `html`. Editing the request or switching router or mode clears these temporary choices. Switching language preserves them. Local correction memory is separate and opt-in.
 
 ## Repair a draft
 
-Try `benerin kode lalu cek lagi ya lalu cek DOI`. The preview retains stages 1 and 3. Choose a suggestion to replace stage 2, or use **Edit stage** to select only that text. The JSON stays at `clarify` until the issues are resolved. Only `ready` describes a complete plan. Both statuses have `executed: false`.
+Try `benerin kode lalu cek lagi ya lalu cek DOI`. The preview retains stages 1 and 3. Choose a suggestion for stage 2, or use **Edit stage** to select only that text. The JSON stays at `clarify` until the issues are resolved. Only `ready` describes a complete plan. Both statuses have `executed: false`.
 
 For a slide outline, try `Ringkas catatan kuliah lalu buat slide presentasi`. The local slide renderer targets HTML. Requests for PowerPoint require clarification. Accept the HTML alternative explicitly or edit the stage. No PPT or PPTX file is produced by Studio.
 

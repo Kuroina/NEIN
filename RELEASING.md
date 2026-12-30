@@ -16,10 +16,10 @@ Run `python -I nein.pyz --doctor` and check the version, guide count and readine
 
 ## Rebuild from a tag
 
-Start with a fresh checkout at the tag you want to inspect. Use Python 3.10+ and a new destination. The following example uses the 0.9.1 tag.
+Start with a fresh checkout at the tag you want to inspect. Use Python 3.10+ and a new destination. The following example uses the 0.10.0 tag.
 
 ```sh
-git clone --branch v0.9.1 --depth 1 https://github.com/Kuroina/NEIN.git
+git clone --branch v0.10.0 --depth 1 https://github.com/Kuroina/NEIN.git
 cd NEIN
 git rev-parse HEAD
 python -I -B verify.py --dist dist

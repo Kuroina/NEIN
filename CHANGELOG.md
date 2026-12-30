@@ -1,10 +1,13 @@
 # Changelog
 
-## 0.10.0 (local candidate)
+## 0.10.0 (Intelligence 2.0 and Lite)
+
+- Preserve the original request when confirming a skill. Studio exports now include request text and stage choices. Review files before sharing.
+- Improve Indonesian summary requests and exclusions. Distinguish security explanations from code reviews.
 
 - Improve runtime diagnosis and verification stages. Ask for clarification on unsupported actions and vague continuations. Add a separate 48-case evaluation.
 - Add opt-in Lite routing in Studio with a cached bilingual vocabulary, spelling evidence and clarification choices.
-- Interpret short follow-ups using the immediately preceding resolved step. Confirm before replacing any stage.
+- Interpret short follow-ups using the immediately preceding resolved step. Confirm suggestions before applying them.
 - Fall back to Lite when E5 is busy or below the resource threshold. Keep Core as the default.
 - Add offline tests and a separate 40-case routing evaluation. See [limitations](LITE.md).
 

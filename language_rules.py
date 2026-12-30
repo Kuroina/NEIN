@@ -90,8 +90,16 @@ RUNTIME = phrase(
 CODE_OBJECT = phrase(r"script|skrip|code|kode|function|fungsi|class|modul|module|implementation")
 
 
+def security_concept(text):
+    return (re.search(r"\b(?:jelas(?:kan|in)|apa itu|terangkan|explain|what is|pengertian)\b", text, re.I)
+            and re.search(r"\b(?:keamanan|security|privasi|privacy)\b", text, re.I)
+            and not re.search(r"\b(?:audit|review|periksa|risiko|risks?|cek|check|inspect|assess|kodeku|my|our)\b", text, re.I))
+
+
 def intent_matches(text):
     for line in text.splitlines():
+        if security_concept(line):
+            yield "nein-everyday-curiosity", 0
         action = DEBUG_ACTION.search(line)
         if action and RUNTIME.search(line) and not CODE_OBJECT.search(line):
             yield "diagnosing-bugs", action.start()

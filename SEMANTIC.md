@@ -12,7 +12,7 @@ Place [model.onnx](https://huggingface.co/intfloat/multilingual-e5-small/blob/61
 python -I -B nein.py --playground --language id --models PATH_TO_MODELS --discover examples
 ```
 
-Select **Semantic · E5** and try `hitung lendutan dan susun slide presentasi`. Inspect both the current plan and the proposed replacement. **Use proposal** replaces the stage in the editor with the selected IDs, then validates a fresh plan. Ranking buttons replace one stage directly. No skill executes.
+Select **Semantic · E5** and try `hitung lendutan dan susun slide presentasi`. Inspect both the current plan and the proposed replacement. **Use proposal** records the selected IDs separately and validates a fresh plan. Ranking buttons select one skill for the stage. [Studio exports](PLAYGROUND.md#export-a-plan) retain your request. No skill executes.
 
 ## What the engine does
 

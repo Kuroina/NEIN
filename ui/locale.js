@@ -1,6 +1,10 @@
 "use strict";
 // English strings are the source keys. Never translate user input, IDs or guide bodies.
 const translations={
+  "JSON includes your request. Review before sharing.":"JSON memuat teks permintaanmu. Periksa sebelum dibagikan.",
+  "Explain a general security concept. No code audit was requested.":"Permintaan ini meminta penjelasan umum tentang keamanan, tanpa audit kode.",
+  "You chose this guide for the original request.":"Kamu memilih panduan ini untuk permintaan asli.",
+  "Export JSON including request text":"Unduh JSON beserta teks permintaan",
   "What should NEIN analyze or change? Specify the task and its subject.":"Apa yang perlu dianalisis atau diubah? Jelaskan tugas dan objeknya.",
   "Review candidates":"Tinjau pilihan",
   "Separate tasks with then or lalu.":"Pisahkan tugas dengan then atau lalu.",

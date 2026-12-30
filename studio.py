@@ -173,7 +173,7 @@ def compose(request, packages):
     issues, excluded, matches = [], set(), []
     for index, part in enumerate(parts, 1):
         positive, negative = nein.split_scope(part)
-        denied = set(hits(negative, packages) + nein.identifiers(negative) + list(nein.signals(negative)))
+        denied = set(hits(negative, packages)) | nein.excluded_skills(negative)
         excluded.update(denied)
         if not positive and negative:
             continue

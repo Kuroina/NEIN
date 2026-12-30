@@ -92,7 +92,7 @@ ID_PHRASES = {
     "publication-writing-intelligence": r"daftar referensi|sitasi(?:nya|ku)|rujukan ilmiah|tinjauan pustaka|kajian literatur|cek referensi|sumber jurnal|cari(?:in|kan)? (?:paper|artikel ilmiah|jurnal)|cek (?:sumber|kutipan)|daftar pustakanya",
     "nein-civil-engineering": r"(?:hitung|cek|analisis) (?:struktur|perkerasan|pondasi|fondasi)|momen lentur|gaya geser|kuat tekan|analisis struktur|hitung (?:lendutan|reaksi|tulangan)|struktur beton",
     "nein-software-delivery": r"(?:mengembangkan|kembangkan|bangun) kode|(?:benerin|perbaiki|fix) (?:bug|error)|(?:cek|coba|tes) (?:kode|skrip|script)(?:nya|ku)?|(?:ngoding|ngodingin|debugging)|(?:benerin|betulin|perbaiki|benahi|rapiin|rapikan|tulis|buat|bikin) (?:kode|kodingan|script|skrip)(?:ku|nya)?|(?:bug|kodingan|koding)(?:nya|ku)?",
-    "nein-learning-from-sources": r"(?:bikin|buat)(?:in|kan)? (?:rangkuman|ringkasan) (?:kuliah|materi|catatan|modul|jurnal)|(?:rangkum(?:kan|in)?|ringkas(?:in)?|jelasin) (?:isi )?(?:catatan|catetan|materi|modul|slide|makalah|jurnal|pdf)(?:ku|nya)?|catetan kuliah|kerangka belajar|catatan bacaan",
+    "nein-learning-from-sources": r"(?:bikin|buat)(?:in|kan)? (?:rangkuman|ringkasan) (?:kuliah|materi|catatan|modul|jurnal)|(?:rangkum(?:kan|in|an)?|ringkas(?:kan|in|an)?|jelasin) (?:(?:isi|dari) )?(?:catatan|catetan|materi|modul|slide|makalah|jurnal|pdf)(?:ku|nya)?|catetan kuliah|kerangka belajar|catatan bacaan",
     "nein-design-and-motion": r"(?:bikin|buat)(?:in|kan)? (?:desain|tampilan|animasi|poster)|(?:desain ulang|redesain|redesign|rapiin|perbaiki) (?:tampilan|ui|web|website|situs)|bikin animasi",
     "nein-everyday-curiosity": r"knp|kok bisa|apa maksudnya|apa itu",
 }
@@ -116,10 +116,10 @@ def guide(name):
 # Exclusions last through a coordinated list, until punctuation or a new intent.
 BOUNDARY = re.compile(
     r"[,;!?\n]+|\.(?!pptx?\b)|\b(?:but|instead|rather|tapi|tetapi|melainkan|namun|lalu|kemudian|habis itu|abis itu|setelah itu|sesudah itu|selanjutnya|trus|trs|terus|then)\b|"
-    r"\b(?:and|dan|cukup|just|hanya)\s+(?=(?:please|run|use|debug|check|show|give|ask|berikan|buatkan|tolong|bantu|periksa|verifikasi|cek|gunakan|bikin|benerin|susun|cari)\b)", re.I)
+    r"\b(?:and|dan|cukup|just|hanya)\s+(?=(?:minta|ringkas(?:an|kan)?|rangkum(?:an|kan)?|please|run|use|debug|check|show|give|ask|berikan|buatkan|tolong|bantu|periksa|verifikasi|cek|gunakan|bikin|benerin|susun|cari)\b)", re.I)
 EXCLUDE = re.compile(
     r"\b(?:do not|don't|dont|never|skip|avoid|without|exclude|no|not|"
-    r"jangan(?:lah)?|jgn|(?:ngg?ak?|gak?|gk|g|enggak|ndak|tak|nggk|ngk|kagak)\s*(?:usah|perlu|mau|pake|pakai)|bukan|tanpa|hindari|tidak (?:perlu|usah|mau))\b"
+    r"jangan(?:lah)?|jgn|(?:ngg?ak?|gak?|gk|g|enggak|ndak|tak|nggk|ngk|kagak)\s*(?:usah|perlu|butuh|mau|pake|pakai)|bukan|tanpa|hindari|tidak (?:perlu|butuh|usah|mau))\b"
     r"(?!\s+(?:only|just|forget|more than|less than|cuma|hanya|lupa)\b)", re.I)
 CHOICE = re.compile(r"\b(?:or|atau|ato|vs|versus)\b|\s+/\s+|(?<=\w)/(?=\w)", re.I)
 IDENTIFIER = re.compile(r"[a-z0-9-]+")
@@ -161,6 +161,13 @@ def split_scope(request):
         if clause:
             positive.append(clause)
     return "\n".join(positive), "\n".join(negative)
+
+
+def excluded_skills(text):
+    names = set(signals(text)) | set(identifiers(text))
+    if re.search(r"\b(?:website|web|situs)(?:nya|ku)?\b", text, re.I):
+        names.add("nein-software-delivery")
+    return names
 
 
 def identifiers(text):
@@ -219,7 +226,7 @@ def route(request, *, source="user", solo=False, prefer=None, explain=False,
     intents = list(dict.fromkeys(name for name, _ in language_rules.intent_matches(text)))
     if not alias and language_rules.needs_format(text):
         reason = "format"
-        denied = set(signals(excluded)) | set(identifiers(excluded))
+        denied = excluded_skills(excluded)
         if language_rules.SLIDES not in denied and not re.search(r"\bhtml\b", excluded, re.I):
             options = [language_rules.SLIDES]
         else:
@@ -277,7 +284,7 @@ def route(request, *, source="user", solo=False, prefer=None, explain=False,
               "executed": False}
     if explain:
         if excluded:
-            result["excluded"] = sorted(set(signals(excluded)) | set(identifiers(excluded)))
+            result["excluded"] = sorted(excluded_skills(excluded))
         if reason == "no_match":
             result["suggestions"] = [k for k in language_rules.suggest(text) if k not in result.get("excluded", [])]
         if options and (len(options) > 1 or reason == "format"):
@@ -296,6 +303,8 @@ def route(request, *, source="user", solo=False, prefer=None, explain=False,
         result["matches"] = [{"skill": name, "words": words} for name, words in candidates]
         result["confidence"] = adaptive.evidence(reason, result["matches"])
         result["explanation"] = adaptive.REASONS[reason]
+        if skill == "nein-everyday-curiosity" and reason == "intent" and language_rules.security_concept(text):
+            result["explanation"] = "Explain a general security concept. No code audit was requested."
     return result
 
 

@@ -1,5 +1,9 @@
 # Routing evaluation
 
+## 0.10.0 release checks
+
+The release candidate replayed the 48 visible workflow probes with 38 correct plans in Core and 43 each in Lite and E5. The two assisted modes matched 21/24 workflows. Lite made three incorrect selections and E5 made four. There were no model fallbacks on that run. See [the comparison](LITE.md) for the methodology. These are internal regression checks, including user-confirmed proposals. UI tests separately read the downloaded JSON back and check original text, choices, ordering and the execution flag.
+
 See [the 0.10.0 comparison](LITE.md) for the separate 48-case workflow comparison, initial Lite probes and limits of the measurements.
 
 ## E5 proposal calibration (0.9.0)

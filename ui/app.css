@@ -97,6 +97,7 @@ textarea{font-size:18px;width:100%;background:transparent;padding:0;border:none;
 #nodes:empty{height:0}
 .incomplete .pulse{display:none}
 #jump{display:flex;align-items:center;justify-content:space-between;padding:8px;font:13px var(--mono)}
+.output>small.message{display:block;max-width:none;padding:8px 16px;text-align:left;border-top:1px solid var(--line)}
 #inspector{border-top:1px solid var(--line);padding:18px 20px}
 #inspector:empty{display:none}
 #inspector h3{color:var(--tone);margin-bottom:5px}

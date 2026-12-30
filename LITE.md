@@ -1,4 +1,4 @@
-# Lite and contextual routing · 0.10.0 local candidate
+# Lite and contextual routing · 0.10.0
 
 Run `python -I -B nein.py --playground --language id` from this checkout. Pick **Lite** in Studio. Try each example in Workflow mode.
 
@@ -9,7 +9,7 @@ Run `python -I -B nein.py --playground --language id` from this checkout. Pick *
 | `thesis distortion` | Two unrelated subjects have similar support. Choose a guide or edit the request. |
 | `Zotero atau Pandoc?` | Core retains the explicit choice. |
 
-The CLI and the default Studio mode still use Core. The local Studio endpoints accept `mode="lite"` for single and workflow requests. The execution flag stays false. Choosing a suggestion replaces that stage in the editor and validates the entire plan again.
+The CLI and the default Studio mode still use Core. The local Studio endpoints accept `mode="lite"` for single and workflow requests. The execution flag stays false. Choosing a suggestion keeps the text in the editor and validates a working copy. [Exported JSON](PLAYGROUND.md#export-a-plan) includes the original request and separate choices.
 
 ## Decision rules
 

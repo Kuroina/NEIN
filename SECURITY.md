@@ -7,7 +7,7 @@ Use GitHub private vulnerability reporting if enabled. If it is unavailable, req
 
 ## Local playground
 
-Run only on a trusted device. Keep the printed URL private and never forward its port. The browser receives all guides in the selected registry. Treat package text as untrusted and inspect exported plans before sharing. Close the server with Ctrl+C when finished. See [local boundary](PLAYGROUND.md#local-boundary).
+Run only on a trusted device. Keep the printed URL private and never forward its port. The browser receives all guides in the selected registry. Treat package text as untrusted and inspect exported plans before sharing. Studio 0.10.0 includes the complete original request and selected skills in downloaded JSON. Close the server with Ctrl+C when finished. See [local boundary](PLAYGROUND.md#local-boundary).
 
 ## Adaptive profiles
 

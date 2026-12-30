@@ -9,9 +9,15 @@
 
 [Download NEIN](https://github.com/Kuroina/NEIN/releases/latest/download/nein.pyz) · [Bahasa Indonesia](README.id.md) · [Build a skill](STUDIO.md) · [Contribute](CONTRIBUTING.md) · [Roadmap](ROADMAP.md)
 
-## Local 0.10.0 candidate
+## Choose a router
 
-From this checkout, run `python -I -B nein.py --playground` and choose **Lite**. It works without model files. Try `diagnosing-bugs lalu cek lagi` and confirm the suggested follow-up. [How Lite works and where it fails](LITE.md). Release downloads still point to the published version.
+| Studio mode | Choose it when | Requirements |
+| --- | --- | --- |
+| **Core** (default) | You want deterministic routing and explicit choices | Python standard library |
+| **[Lite](LITE.md)** | You want suggestions for unresolved stages and short follow-ups | Same portable file, no model |
+| **[Semantic E5](SEMANTIC.md)** | You want to compare a request with bilingual intent descriptions | Separate CPU runtime and model files |
+
+Try `diagnosing-bugs lalu cek lagi` in Lite. Confirm the verification step, then inspect **JSON**. Studio keeps your words in `request` and records selections separately in `choices`. **Exports include the original text.** Review it before sharing. [See the export format](PLAYGROUND.md#export-a-plan).
 
 ## Your first workflow
 
@@ -100,7 +106,7 @@ The example inserts `verification-before-completion` between diagnosis and relea
 
 ## How well does routing work?
 
-On 60 fresh synthetic probes, the earlier E5 configuration matched 34 expected plans. The revised configuration matched 39, with three wrong selections in each run. Fixing a parsing error raised the replay to 40. These figures assume the user accepts the primary suggestion. They measure planning on authored examples, not production accuracy or task completion.
+In a [48-case synthetic comparison](LITE.md#separate-48-case-comparison), Lite and E5 each matched 43 expected plans, including 21 of 24 workflows. Lite made three wrong selections and E5 made four. These measurements compare development builds and assume acceptance of primary proposals. They cover planning only. See the evaluation for limitations and release checks.
 
 [Inspect the fixtures and method](EVALUATION.md) · [Download the offline Core dashboard](https://github.com/Kuroina/NEIN/releases/latest/download/benchmarks.html) · [Reproduce a release](RELEASING.md)
 

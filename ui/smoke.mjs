@@ -1,4 +1,5 @@
 // Run with the verified Lemo runtime. Never expose the session URL in CI logs.
+import { readFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { resolve, join } from "node:path";
@@ -38,6 +39,16 @@ try {
       await page.locator(selector).click();
     };
     const visible = selector=>page.locator(selector).first().waitFor();
+    async function exported(request,expected){
+      assert.equal(await page.inputValue("#request"),request);
+      const [download]=await Promise.all([page.waitForEvent("download"),click("#download")]);
+      const saved=JSON.parse(await readFile(await download.path(),"utf8"));
+      assert.deepEqual(saved,JSON.parse(await page.textContent("#json")));
+      assert.equal(saved.request,request);
+      assert.deepEqual(saved.choices.map(c=>[c.stage,c.skills]),expected);
+      assert.equal(saved.executed,false);
+      return saved;
+    }
     async function check(view){
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
       if(screenshots){
@@ -66,6 +77,23 @@ try {
     await click("#issues .problem button:first-of-type");
     await visible(".node:nth-of-type(2)");
     assert.match(await page.innerText("#nodes"),/Zotero/);
+    await exported("benerin kodingan abis itu Zotero ato Pandoc?",[[2,["pyzotero-local"]]]);
+    const multi="catatan kuliah lalu Zotero atau Pandoc? lalu verifikasi hasil";
+    await page.fill("#request",multi);
+    await click("#run");
+    await click("#issues .problem:nth-of-type(2) button:first-of-type");
+    await visible(".node:nth-of-type(2)");
+    await click("#issues .problem button:first-of-type");
+    await visible(".node:nth-of-type(3)");
+    const complete=await exported(multi,[[1,["nein-learning-from-sources"]],[2,["pyzotero-local"]]]);
+    assert.deepEqual(complete.steps.map(s=>s.stage),[1,2,3]);
+    await click("#single");
+    await page.fill("#request","catatan kuliah");
+    await click("#run");
+    await click("#issues .problem button:first-of-type");
+    await visible(".node");
+    await exported("catatan kuliah",[[1,["nein-learning-from-sources"]]]);
+    await click("#multi");
     await page.fill("#request","benerin kode lalu cek lagi ya lalu cek DOI");
     await click("#run");
     await visible("#issues .problem");
@@ -92,7 +120,8 @@ try {
     assert.equal(await page.locator(".node").count(),1);
     await click("#issues .problem button:first-of-type");
     await visible(".node:nth-of-type(2)");
-    assert.match(await page.inputValue("#request"),/iklim/);
+    const html=await exported("ringkas catatan kuliah lalu buat PPT tentang iklim",[[2,["guizang-ppt-local"]]]);
+    assert.equal(html.choices[0].acceptedFormat,"html");
     await click('[data-page="registry"]');
     await page.fill("#search","jaringan");
     await check("id-registry");
@@ -220,11 +249,19 @@ try {
     assert.match(await page.innerText("#evidence"),/Mengacu tahap 1/);
     await click("#evidence details button");
     await visible(".node:nth-of-type(2)");
-    assert.match(await page.inputValue("#request"),/verification-before-completion/);
+    await exported("diagnosing-bugs lalu cek lagi",[[2,["verification-before-completion"]]]);
     await page.selectOption("#engine","core");
     if(models){
       assert.equal(await page.locator("#engine option").count(),3);
       await page.selectOption("#engine","semantic");
+      await click("#single");
+      const concept="Jelaskan konsep keamanan web secara umum.";
+      await page.fill("#request",concept);
+      await click("#run");
+      await visible(".node");
+      assert.match(await page.innerText("#inspector"),/penjelasan umum/);
+      await exported(concept,[]);
+      await click("#multi");
       await page.fill("#request","order an internet cable");
       await click("#run");
       await visible("#issues .problem");
@@ -242,6 +279,7 @@ try {
       assert.equal(staged.status,"ready");
       assert.deepEqual(staged.steps.map(s=>s.skill),["nein-civil-engineering","guizang-ppt-local"]);
       await click("#graph");
+      await exported("hitung lendutan dan susun slide presentasi",[[1,["nein-civil-engineering","guizang-ppt-local"]]]);
       await page.fill("#request","layar mendadak blank tiap kali masuk akun");
       await click("#run");
       await visible("#evidence summary");
@@ -251,6 +289,12 @@ try {
       assert.match(await page.innerText("#evidence"),/Analisis audio/);
       assert.match(await page.innerText("#issues"),/Tinjau saran di atas/);
       await check("semantic-consensus");
+      await click("#single");
+      await click("#run");
+      await click("#evidence .ranks:last-child button:first-child");
+      await visible(".node");
+      await exported("What is the beat rate of this recording and where are the bass peaks?",[[1,["librosa-audio-analysis"]]]);
+      await click("#multi");
       await page.fill("#request","tolong putar lagu selanjutnya");
       await click("#run");
       await visible("#issues .problem");

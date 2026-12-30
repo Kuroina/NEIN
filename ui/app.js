@@ -70,7 +70,9 @@ function warn(message){
   $("error").textContent=t(message);
   $("error").hidden=!message;
 }
+let choices=[];
 function edit(){
+  choices=[];
   revision++;
   plan=null;
   $("evidence").replaceChildren();
@@ -125,9 +127,22 @@ promptBox.onkeydown=e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();run()}
 };
 $("run").onclick=()=>run();
-async function run(scroll=true){
+// Only the internal validation copy uses IDs. Keep original offsets in the editor.
+function validationCopy(selected){
+  const stages=[], parts=single?[promptBox.value]:promptBox.value.split(new RegExp(catalog.sequence,"giu"));
+  const text=parts.flatMap((part,i)=>{
+    const choice=selected.find(c=>c.stage===i+1);
+    const values=choice?choice.skills.slice():[part];
+    if(choice?.excluded.length)values[0]+=", without "+choice.excluded.join(" ");
+    stages.push(...values.map(()=>i+1));
+    return values;
+  }).join(" then ");
+  return {text:selected.length?text:promptBox.value,stages};
+}
+async function run(scroll=true,selected=choices){
   if(!promptBox.value.trim())return;
   const ticket=++revision;
+  $("download").disabled=true;
   $("run").disabled=true;
   warn("");
   $("run").setAttribute("aria-busy","true");
@@ -135,9 +150,19 @@ async function run(scroll=true){
   try{
     const mode=$("engine").value;
     $("state").textContent=["core","lite"].includes(mode)?t("Routing…"):t("Checking local models…");
-    const result=await api(single?"/single":"/plan",{request:promptBox.value,mode});
+    const {text,stages}=validationCopy(selected);
+    const result=await api(single?"/single":"/plan",{request:text,mode});
     if(ticket!==revision)return;
-    plan=result;
+    choices=selected;
+    if(choices.length){
+      for(const row of [...result.steps,...result.issues,...(result.intelligence?.stages||[])]){
+        if(row.stage)row.stage=stages[row.stage-1];
+        if(row.previous)row.previous=stages[row.previous-1];
+      }
+      const info=result.intelligence;
+      if(info?.clarify_actions)info.clarify_actions=info.clarify_actions.map(n=>stages[n-1]);
+    }
+    plan={...result,request:promptBox.value,choices};
     if(mode==="intelligent"){$("engine").value="core";engineHint()}
     warn("");
     render();
@@ -158,15 +183,10 @@ function editStage(index){
   promptBox.setSelectionRange(...stageRange(index));
 }
 function chooseStage(issue,id){
-  const [start,end]=stageRange(issue.stage);
-  const original=promptBox.value;
-  const replacement=issue.reason==="format"?
-    original.slice(start,end).replace(/(?<![\w-])\.?(?:pptx?|power[ -]?point)(?![\w-])/gi,t("HTML slides")):id;
-  const keep=issue.excluded?.length&&issue.reason!=="format"?
-    (locale==="id"?", tanpa ":", without ")+issue.excluded.join(" "):"";
-  const next=original.slice(0,start)+replacement+keep+original.slice(end);
-  if(next.length>promptBox.maxLength)return editStage(issue.stage);
-  tryRequest(next,single);
+  const choice={stage:issue.stage,skills:id.split(" then "),excluded:issue.excluded||[]};
+  if(issue.reason==="format")choice.acceptedFormat="html";
+  const selected=choices.filter(c=>c.stage!==issue.stage).concat(choice).sort((a,b)=>a.stage-b.stage);
+  return run(true,selected);
 }
 function showIssues(){
   const box=$("issues");
@@ -330,7 +350,8 @@ function inspect(i){
   const line=el("div",undefined,"line");
   line.append(el("h2",title(s.skill)),el("code",c?t("Rule strength ")+c.score+" · "+t(c.band):s.required?t("Prerequisite"):t("Local package")));
   if(plan.status==="clarify")panel.firstChild.textContent=t("Stage ")+s.stage+" · "+s.role;
-  panel.append(line,el("p",s.required?s.explanation.replace("Added as a prerequisite of ",t("Added as a prerequisite of ")):t(s.explanation)));
+  const chosen=choices.some(c=>c.stage===(s.stage||1)&&c.skills.includes(s.skill));
+  panel.append(line,el("p",chosen?t("You chose this guide for the original request."):s.required?s.explanation.replace("Added as a prerequisite of ",t("Added as a prerequisite of ")):t(s.explanation)));
   if(s.skill==="guizang-ppt-local")panel.append(el("p",t("PowerPoint export is unavailable. This skill produces HTML slides only.")));
   if(s.decision?.reason==="first_mention"&&s.decision.tied){
     for(const id of s.decision.tied.filter(id=>id!==s.skill&&!s.decision.excluded?.includes(id))){

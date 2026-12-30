@@ -396,6 +396,8 @@ class Engine:
             if not text.strip() or len(text) > 700:
                 info["notice"] = "length"
                 continue
+            if stage not in missing and nein.language_rules.security_concept(text):
+                continue
             if stage in missing and needs_clarification(text):
                 info.setdefault("clarify_actions", []).append(stage)
                 continue

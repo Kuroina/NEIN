@@ -4,9 +4,9 @@
 
 NEIN menyusun urutan panduan kerja dari permintaan bahasa Indonesia, Inggris, atau campuran. Kamu bisa meninjau dan mengubah rencana sebelum menyerahkannya ke asisten. NEIN tidak menjalankan langkah tersebut secara otomatis.
 
-## Pratinjau lokal 0.10.0
+## Pilih router
 
-Dari folder sumber jalankan `python -I -B nein.py --playground --language id`, pilih **Lite** dan coba `diagnosing-bugs lalu cek lagi`. Tinjau saran tahap kedua sebelum mengonfirmasi. [Panduan Lite](LITE.md) menjelaskan batas konteks dan cara menguji. Tautan unduhan di bawah mengarah ke versi publik.
+Di Studio, pilih **Lite** dan coba `diagnosing-bugs lalu cek lagi`. Tinjau saran tahap kedua sebelum mengonfirmasi. Teks asli tetap ada di kolom permintaan dan di `request` dalam JSON. Pilihan skill tersimpan terpisah di `choices`. **File ekspor memuat teks asli.** Periksa isinya sebelum membagikannya. Mengedit teks atau mengganti router akan menghapus pilihan sementara.
 
 ## Coba di laptop
 
@@ -32,6 +32,7 @@ Buka JSON untuk memeriksa `executed: false`. Jika ada tahap yang belum cocok, pe
 ## Pilih sesuai kebutuhan
 
 - **Core** langsung tersedia dan berjalan offline tanpa model.
+- **[Lite](LITE.md)** memakai kosakata lokal dan konteks tahap sebelumnya tanpa model tambahan.
 - **Semantic E5** memerlukan [runtime dan dua file model terpisah](SEMANTIC.md). Saran perlu dikonfirmasi. Jika laptop sibuk, Core bisa mengambil alih.
 - **Integrasi** memerlukan [kode sumber dan dependensi tambahan](INTEGRATIONS.md). Beberapa alat mengakses jaringan saat dijalankan.
 
